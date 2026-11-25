@@ -1,0 +1,36 @@
+# Configuração comum. Em produção, a senha viria de um cofre (ex.: Vault / Sealed Secrets).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sgct-config
+  namespace: sgct
+data:
+  KAFKA_BOOTSTRAP: kafka:9092
+  TZ: America/Sao_Paulo          # logs e datas no horário de Brasília
+  SGCT_RELOGIO: REAL             # relógio da fábrica = horário de Brasília
+  DB_URL: jdbc:postgresql://postgres:5432/sgct
+  DB_USER: sgct
+  SGCT_URL_GATEWAY: http://localhost:30081
+  SGCT_URL_ENGINE: http://localhost:30082
+  SGCT_URL_BALANCER: http://localhost:30083
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sgct-db
+  namespace: sgct
+type: Opaque
+stringData:
+  DB_PASSWORD: sgct          # apenas demonstração
+---
+# Chaves de API dos perfis (cabeçalho X-API-Key). Troque antes de usar fora da demonstração:
+#   kubectl -n sgct create secret generic sgct-chaves --from-literal=SGCT_CHAVE_GESTOR=... --dry-run=client -o yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sgct-chaves
+  namespace: sgct
+type: Opaque
+stringData:
+  SGCT_CHAVE_GESTOR: demo-gestor          # apenas demonstração
+  SGCT_CHAVE_OPERADOR: demo-operador      # apenas demonstração

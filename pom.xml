@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SGCT-Ind - Sistema de Sequenciamento e Gerenciamento de Carga de Trabalho Industrial
+  POM "pai" (agregador) do projeto multi-módulo Maven.
+
+  Módulos:
+    sgct-common                -> contratos de mensagens (DTOs/eventos) compartilhados pelos serviços
+    scheduling-core            -> algoritmos em Java puro (Pj, SPT, EDD, transbordo, simulação)
+    ingestion-gateway          -> microsserviço (a) Ingestion Gateway
+    core-scheduling-engine     -> microsserviço (b) Core Scheduling Engine
+    load-balancer-worker       -> microsserviço (c) Dynamic Load Balancer Worker
+    telemetry-dashboard        -> microsserviço (d) Telemetry Dashboard Service
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>br.sgct</groupId>
+    <artifactId>sgct-ind</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>SGCT-Ind</name>
+
+    <modules>
+        <module>sgct-common</module>
+        <module>scheduling-core</module>
+        <module>ingestion-gateway</module>
+        <module>core-scheduling-engine</module>
+        <module>load-balancer-worker</module>
+        <module>telemetry-dashboard</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>br.sgct</groupId>
+                <artifactId>sgct-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.sgct</groupId>
+                <artifactId>scheduling-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

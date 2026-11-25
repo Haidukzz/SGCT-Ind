@@ -1,0 +1,128 @@
+# SGCT-Ind - ambiente completo de demonstração
+#   docker compose up --build        (primeira vez demora: baixa imagens e compila)
+#   Painel:  http://localhost:8084
+#
+# Credenciais abaixo são APENAS de demonstração local (nada real).
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      TZ: America/Sao_Paulo
+      POSTGRES_DB: sgct
+      POSTGRES_USER: sgct
+      POSTGRES_PASSWORD: sgct
+    ports:
+      - "5433:5432"            # 5433 no host para não conflitar com um PostgreSQL local
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sgct -d sgct"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.8.0  # modo KRaft: dispensa ZooKeeper
+    ports:
+      - "29092:29092"          # acesso a partir do host (rodar serviços fora do Docker)
+    environment:
+      TZ: America/Sao_Paulo
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,HOST://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 1
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  ingestion-gateway:
+    build:
+      context: .
+      args:
+        MODULE: ingestion-gateway
+    image: sgct-ind/ingestion-gateway:1.0.0
+    environment:
+      TZ: America/Sao_Paulo
+      KAFKA_BOOTSTRAP: kafka:9092
+      SGCT_CHAVE_GESTOR: ${SGCT_CHAVE_GESTOR:-demo-gestor}       # troque no .env (fora do Git)
+      SGCT_CHAVE_OPERADOR: ${SGCT_CHAVE_OPERADOR:-demo-operador}
+    ports:
+      - "8081:8081"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  core-scheduling-engine:
+    build:
+      context: .
+      args:
+        MODULE: core-scheduling-engine
+    image: sgct-ind/core-scheduling-engine:1.0.0
+    environment:
+      TZ: America/Sao_Paulo
+      KAFKA_BOOTSTRAP: kafka:9092
+      SGCT_CHAVE_GESTOR: ${SGCT_CHAVE_GESTOR:-demo-gestor}
+      DB_URL: jdbc:postgresql://postgres:5432/sgct
+      DB_USER: sgct
+      DB_PASSWORD: sgct
+      SGCT_RELOGIO: ${SGCT_RELOGIO:-REAL}                      # REAL = horário de Brasília
+      SGCT_INTERVALO_TICK_MS: ${SGCT_INTERVALO_TICK_MS:-5000}
+    ports:
+      - "8082:8082"
+    depends_on:
+      kafka:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  load-balancer-worker:
+    build:
+      context: .
+      args:
+        MODULE: load-balancer-worker
+    image: sgct-ind/load-balancer-worker:1.0.0
+    environment:
+      TZ: America/Sao_Paulo
+      KAFKA_BOOTSTRAP: kafka:9092
+      SGCT_CHAVE_GESTOR: ${SGCT_CHAVE_GESTOR:-demo-gestor}
+    ports:
+      - "8083:8083"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  telemetry-dashboard:
+    build:
+      context: .
+      args:
+        MODULE: telemetry-dashboard
+    image: sgct-ind/telemetry-dashboard:1.0.0
+    environment:
+      TZ: America/Sao_Paulo
+      KAFKA_BOOTSTRAP: kafka:9092
+      # Endereços que o NAVEGADOR usa (portas publicadas no host)
+      SGCT_URL_GATEWAY: http://localhost:8081
+      SGCT_URL_ENGINE: http://localhost:8082
+      SGCT_URL_BALANCER: http://localhost:8083
+    ports:
+      - "8084:8084"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+volumes:
+  pgdata:

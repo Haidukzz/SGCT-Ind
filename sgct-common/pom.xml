@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Contratos das mensagens trocadas pelo Kafka entre os microsserviços.
+  Só contém records Java (sem lógica), para que todos os serviços
+  "falem a mesma língua" sem acoplar suas implementações.
+  Exceção: o filtro de chave de API (pacote seguranca), compartilhado pelos serviços.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>br.sgct</groupId>
+        <artifactId>sgct-ind</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>sgct-common</artifactId>
+    <name>SGCT-Ind :: Common (contratos de mensagens)</name>
+
+    <dependencies>
+        <!-- só para compilar o filtro; quem fornece em tempo de execução é o Tomcat de cada serviço -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

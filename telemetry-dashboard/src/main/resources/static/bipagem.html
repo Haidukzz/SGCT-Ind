@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SGCT-Ind · Sequenciador</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="seq">
+<!--
+  Tela do sequenciador, na entrada do pulmão. Ele está de pé, com o leitor na mão e o motor na frente.
+  - O campo de leitura fica SEMPRE com o foco: bipou, registrou, já pode bipar o próximo.
+  - A resposta ocupa a tela e diz a ação ("Levar para a Cabine 3"), não o dado.
+  - Um bipe diferente para cada resultado: ele não precisa olhar a tela para saber se deu certo.
+-->
+<header class="seq-topo">
+    <h1>Sequenciador</h1>
+    <span class="ajuda">Entrada da pintura</span>
+    <div class="pulmao-mini" id="pulmao-mini" title="Ocupação do pulmão">
+        <span>Pulmão</span>
+        <div class="vagas" id="vagas-mini" aria-hidden="true"></div>
+        <b id="pulmao-mini-num">–</b>
+    </div>
+    <label class="check som"><input type="checkbox" id="som" checked> Som</label>
+    <a class="link" href="index.html">Ver a TV do setor</a>
+</header>
+
+<main class="seq-corpo">
+    <form id="form" class="leitor" autocomplete="off">
+        <label for="codigo">Bipe a etiqueta do motor</label>
+        <div class="leitor-linha">
+            <input id="codigo" name="codigo" autofocus placeholder="Número da OP" aria-describedby="dica">
+            <button type="submit" class="primario">Registrar</button>
+        </div>
+        <p id="dica" class="ajuda">O leitor funciona como teclado: ele digita a OP e aperta Enter. Sem leitor, digite a OP e aperte Enter.
+            <button type="button" id="camera" class="texto" hidden>Ler com a câmera</button></p>
+        <video id="video" hidden playsinline></video>
+    </form>
+
+    <section id="resposta" class="resposta espera" aria-live="assertive">
+        <div class="acao">Pronto</div>
+        <div class="destino">Bipe o próximo motor</div>
+        <p class="texto">Depois da leitura, esta área mostra para qual cabine levar o motor e a prioridade dele.</p>
+    </section>
+
+    <section class="historico" aria-label="Últimas bipagens">
+        <h2>Últimas bipagens</h2>
+        <ol id="historico"><li class="vazio"><span class="h"></span><span>Nenhuma bipagem neste turno.</span><span></span></li></ol>
+    </section>
+
+    <details class="demo" id="demo" open>
+        <summary>Motores chegando da prensagem (só na demonstração)</summary>
+        <p class="ajuda">Na fábrica o motor chega com a etiqueta impressa na prensagem. Aqui, o ERP simulado cria
+            motores fictícios e o botão faz o papel do leitor.</p>
+        <div class="linha" style="margin-bottom:12px"><button id="criar">Chegar 5 motores</button></div>
+        <div id="motores" class="chegando"></div>
+    </details>
+</main>
+
+<script src="cores.js"></script>
+<script src="acesso.js"></script>
+<script>
+{
+    let urls = {};
+    const historico = [];
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto !== undefined) e.textContent = texto; return e; };
+    const nomeCabine = (id) => id.replace(/^CABINE-0?/, "Cabine ");
+    const curto = (op) => "OP " + op.replace(/^OP[-\s]?/i, "");
+
+    // ------------------------------------------------------------ som
+    // Três sons fáceis de distinguir sem olhar: dois tons subindo (ok), um tom médio (guardado), grave repetido (erro).
+    let audio;
+    function bipe(tipo) {
+        if (!$("som").checked) return;
+        try {
+            audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+            const notas = { ok: [[880, 0], [1320, .12]], pendente: [[660, 0], [660, .22]], erro: [[220, 0], [220, .18], [220, .36]] }[tipo];
+            notas.forEach(([f, t]) => {
+                const o = audio.createOscillator(), g = audio.createGain();
+                o.type = tipo === "erro" ? "square" : "sine";
+                o.frequency.value = f;
+                g.gain.setValueAtTime(.0001, audio.currentTime + t);
+                g.gain.exponentialRampToValueAtTime(.25, audio.currentTime + t + .01);
+                g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + t + .14);
+                o.connect(g).connect(audio.destination);
+                o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .16);
+            });
+        } catch (_) { /* sem som neste navegador */ }
+    }
+    try { $("som").checked = localStorage.getItem("sgct-som") !== "0"; } catch (_) {}
+    $("som").onchange = () => { try { localStorage.setItem("sgct-som", $("som").checked ? "1" : "0"); } catch (_) {} };
+
+    // ------------------------------------------------------------ estado do Engine
+    async function estadoEngine() {
+        try { return await fetch(`${urls.engine}/api/estado`).then(r => r.json()); } catch { return null; }
+    }
+    /** Fuso da fábrica: datas e horas sempre no horário de Brasília. */
+    const FUSO = "America/Sao_Paulo";
+
+    async function agoraFabrica() {
+        const e = await estadoEngine();
+        return e ? e.instanteFabrica : new Date().toISOString();
+    }
+
+    function desenharPulmao(estado) {
+        if (!estado || !estado.capacidadePulmao) return;
+        const ocup = estado.indicadores.wip, cap = estado.capacidadePulmao;
+        $("pulmao-mini").className = "pulmao-mini" + (ocup >= cap ? " cheio" : ocup >= .8 * cap ? " atencao" : "");
+        $("pulmao-mini-num").textContent = `${ocup} de ${cap}`;
+        const v = $("vagas-mini");
+        if (v.childElementCount !== cap) v.replaceChildren(...Array.from({ length: cap }, () => el("i")));
+        [...v.children].forEach((x, k) => x.classList.toggle("ocupada", k < ocup));
+    }
+
+    // ------------------------------------------------------------ bipagem
+    async function bipar(codigo) {
+        codigo = codigo.trim();
+        if (!codigo) return;
+        $("codigo").value = "";
+        $("codigo").focus();
+        const momento = await agoraFabrica();
+        let r;
+        try {
+            r = await sgctFetch(`${urls.gateway}/api/bipagem`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ codigo, momento })
+            });
+        } catch {
+            mostrarErro(codigo, 0, "Sem conexão com o sistema");
+            return;
+        }
+        if (!r.ok) {
+            const erro = await r.json().catch(() => ({}));
+            mostrarErro(codigo, r.status, erro.detail);
+            return;
+        }
+        const resultado = await r.json();
+        if (resultado.situacao === "PENDENTE_ERP") { mostrarPendente(resultado.op); return; }
+        mostrarOk(resultado.ordem);
+        carregarMotores();
+    }
+
+    function novaResposta(classe) {
+        const box = $("resposta");
+        box.className = "resposta " + classe;
+        box.replaceChildren();
+        void box.offsetWidth;            // reinicia a animação de chegada
+        box.classList.add("nova");
+        return box;
+    }
+
+    function mostrarOk(m) {
+        bipe("ok");
+        const box = novaResposta("ok");
+        const destino = el("div", "destino", "Calculando…");
+        const posicao = el("div", "posicao", "");
+        box.append(el("div", "acao", "Levar para a"), destino, posicao);
+        const ident = el("div", "ident", curto(m.op));
+        ident.append(el("small", null, m.produto));
+        box.append(ident, prioridade(m), roteiro(m.roteiro));
+        const reg = registrar(m.op, "ok", "Calculando…");
+        resolverDestino(m.op, destino, posicao, box, reg);
+    }
+
+    function mostrarPendente(op) {
+        bipe("pendente");
+        const box = novaResposta("pendente");
+        box.append(el("div", "acao", "Guardado"), el("div", "destino", "ERP fora do ar"),
+            el("div", "ident", curto(op)),
+            el("p", "texto", "A bipagem não se perdeu. Deixe o motor no pulmão: quando o ERP voltar, o sistema envia sozinho e a TV mostra a cabine. Não precisa bipar de novo."));
+        registrar(op, "pendente", "Guardado (ERP fora)");
+    }
+
+    /** O erro diz o que fazer, não só o que aconteceu. */
+    function mostrarErro(codigo, status, detalhe) {
+        bipe("erro");
+        const casos = {
+            409: ["Já foi bipado", "Este motor já está na fila da pintura. Não é preciso bipar de novo."],
+            404: ["OP não encontrada", "O ERP não conhece esta OP. Confira a etiqueta; se estiver certa, avise o PCP."],
+            400: ["Etiqueta não serve", detalhe || "A leitura veio incompleta ou a ordem não tem pintura pendente. Bipe de novo; se repetir, avise o gestor."],
+            401: ["Sem permissão", "Esta tela precisa da chave do operador. Peça ao gestor."],
+            0: ["Sem conexão", "A tela não alcança o sistema. Confira a rede; o motor pode esperar no pulmão."]
+        };
+        const [titulo, texto] = casos[status] || ["Não registrado", detalhe || "Tente de novo. Se repetir, avise o gestor."];
+        const box = novaResposta("erro");
+        const p = el("p", "texto", texto);
+        box.append(el("div", "acao", "Não registrado"), el("div", "destino", titulo),
+            el("div", "ident", curto(codigo)), p);
+        registrar(codigo, "erro", titulo);
+        if (status === 409) localizar(codigo.trim().toUpperCase(), p);
+    }
+
+    /** Motor já bipado: diz onde ele está, para o sequenciador conferir sem ir até a TV. */
+    async function localizar(op, p) {
+        const estado = await estadoEngine();
+        if (!estado) return;
+        for (const posto of estado.postos) {
+            if (posto.emExecucao && posto.emExecucao.op === op) {
+                p.textContent = `Ele está sendo pintado na ${nomeCabine(posto.id)}. Não é preciso bipar de novo.`; return;
+            }
+            const i = posto.fila.findIndex(x => x.op === op);
+            if (i >= 0) {
+                p.textContent = `Ele já está na ${nomeCabine(posto.id)}, ${i + 1}º da fila. Não é preciso bipar de novo.`; return;
+            }
+        }
+        if ((estado.emCura || []).some(c => c.op === op))
+            p.textContent = "Ele está na cura, esperando a próxima camada. Não é preciso bipar de novo.";
+    }
+
+    /** Prioridade pelo fim da ordem: atrasado (vermelho), vence hoje (amarelo) ou em dia (verde discreto). */
+    function prioridade(m) {
+        const prazo = new Date(m.dataEntrega), agora = new Date(m.bipadoEm);
+        const dias = (agora - prazo) / 86400000;
+        const dia = (d) => d.toLocaleDateString("pt-BR", { timeZone: FUSO });
+        const mesmoDia = dia(prazo) === dia(agora);
+        const box = el("div", "prazo");
+        if (dias > 0) box.append(el("span", "selo atrasado", `Atrasado ${sgctDias(dias)} dia${dias >= 1.95 ? "s" : ""} · prioridade alta`));
+        else if (mesmoDia) box.append(el("span", "selo hoje", "Vence hoje"));
+        else box.append(el("span", "selo em-dia", `Em dia · vence em ${sgctDias(-dias)} dia${-dias >= 1.95 ? "s" : ""}`));
+        const data = prazo.toLocaleDateString("pt-BR", { timeZone: FUSO, weekday: "short", day: "2-digit", month: "2-digit" });
+        box.append(el("span", null, `Fim da ordem: ${data}`));
+        return box;
+    }
+
+    function roteiro(etapas) {
+        const r = el("div", "roteiro");
+        etapas.forEach((e, i) => {
+            if (i) r.append(el("span", "seta", "›"));
+            const et = el("div", "etapa");
+            const txt = el("div");
+            txt.append(el("b", null, SGCT_CAMADAS[e.camada]), el("span", null, `${e.tempoPadraoMin} min`));
+            et.append(sgctAmostra(e.tinta), txt);
+            r.append(et);
+        });
+        return r;
+    }
+
+    /** O Engine recebe o motor pelo Kafka e aloca; consulta algumas vezes até achar a cabine. */
+    async function resolverDestino(op, destino, posicao, box, reg) {
+        for (let tentativa = 0; tentativa < 8; tentativa++) {
+            await new Promise(r => setTimeout(r, tentativa ? 700 : 400));
+            const estado = await estadoEngine();
+            if (!estado) continue;
+            desenharPulmao(estado);
+            for (const p of estado.postos) {
+                const i = p.fila.findIndex(x => x.op === op);
+                const pintando = p.emExecucao && p.emExecucao.op === op;
+                if (i < 0 && !pintando) continue;
+                destino.textContent = nomeCabine(p.id);
+                posicao.textContent = pintando ? "Já vai começar a pintar"
+                    : i === 0 ? "É o próximo da fila"
+                    : `${i + 1}º da fila (${p.fila.length} motores nela)`;
+                reg.res.textContent = nomeCabine(p.id);
+                avisoPulmao(estado, box);
+                return;
+            }
+        }
+        destino.textContent = "Aguarde a TV";
+        posicao.textContent = "O sistema ainda está alocando. A cabine aparece na TV do setor.";
+    }
+
+    function avisoPulmao(estado, box) {
+        const ocup = estado.indicadores.wip, cap = estado.capacidadePulmao;
+        if (!cap || ocup < .8 * cap) return;
+        box.append(ocup >= cap
+            ? el("div", "aviso cheio", `Pulmão cheio: ${ocup} de ${cap}. Avise o gestor antes de trazer mais motores.`)
+            : el("div", "aviso atencao", `Pulmão quase cheio: ${ocup} de ${cap}.`));
+    }
+
+    function registrar(op, tipo, texto) {
+        const li = el("li", tipo);
+        const h = new Date().toLocaleTimeString("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" });
+        const res = el("span", "res", texto);
+        li.append(el("span", "h", h), el("b", null, curto(op)), res);
+        historico.unshift(li);
+        historico.length = Math.min(historico.length, 6);
+        $("historico").replaceChildren(...historico);
+        return { res };
+    }
+
+    // ------------------------------------------------------------ demonstração
+    async function carregarMotores() {
+        let lista = [];
+        try { lista = await fetch(`${urls.gateway}/api/erp-simulado/motores`).then(r => r.json()); } catch { /* sem gateway */ }
+        if (!lista.length) {
+            $("motores").replaceChildren(el("p", "ajuda", "Nenhum motor esperando. Use \"Chegar 5 motores\"."));
+            return;
+        }
+        lista.sort((a, b) => Number(!!a.bipado) - Number(!!b.bipado));   // quem falta bipar vem primeiro
+        $("motores").replaceChildren(...lista.slice(0, 12).map(m => {
+            const card = el("div", "motor-demo");
+            const cores = el("div", "cores");
+            m.dados.roteiro.forEach(c => cores.append(sgctAmostra(c.tinta, "mini")));
+            const b = el("button", null, m.bipado ? "Já bipado" : "Simular leitura");
+            b.disabled = !!m.bipado;
+            if (m.bipado) card.classList.add("feito");
+            b.onclick = () => bipar(m.dados.op);
+            card.append(el("b", null, curto(m.dados.op)),
+                el("span", "ajuda", m.dados.roteiro.map(c => SGCT_CAMADAS[c.camada]).join(" › ")), cores, b);
+            return card;
+        }));
+    }
+
+    $("form").onsubmit = (e) => { e.preventDefault(); bipar($("codigo").value); };
+    // O foco volta sozinho ao campo: o leitor "digita" onde o foco estiver
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest("input, select, summary, a, label")) setTimeout(() => $("codigo").focus(), 0);
+    });
+    $("criar").onclick = async () => {
+        const ref = encodeURIComponent(await agoraFabrica());
+        await sgctFetch(`${urls.gateway}/api/erp-simulado/motores?quantidade=5&referencia=${ref}`, { method: "POST" });
+        carregarMotores();
+    };
+
+    // Câmera: só aparece se o navegador tiver leitor de QR embutido (BarcodeDetector)
+    if ("BarcodeDetector" in window) {
+        $("camera").hidden = false;
+        $("camera").onclick = async () => {
+            const video = $("video");
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                video.srcObject = stream; video.hidden = false; await video.play();
+                const detector = new BarcodeDetector({ formats: ["qr_code"] });
+                const ler = async () => {
+                    const codigos = await detector.detect(video).catch(() => []);
+                    if (codigos.length) {
+                        stream.getTracks().forEach(t => t.stop()); video.hidden = true;
+                        bipar(codigos[0].rawValue);
+                    } else requestAnimationFrame(ler);
+                };
+                ler();
+            } catch { alert("Não foi possível abrir a câmera. Use o leitor ou digite a OP."); }
+        };
+    }
+
+    fetch("/api/config").then(r => r.json()).then(async cfg => {
+        urls = cfg;
+        carregarMotores();
+        desenharPulmao(await estadoEngine());
+        setInterval(async () => desenharPulmao(await estadoEngine()), 10000);
+    });
+}
+</script>
+</body>
+</html>

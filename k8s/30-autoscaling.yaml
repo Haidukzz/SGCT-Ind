@@ -1,0 +1,28 @@
+# Escalonamento automático (HPA) por consumo de CPU, apenas nos serviços SEM estado em memória.
+# O Engine não escala horizontalmente nesta versão (ver docs/ARQUITETURA.md, "Limitações").
+# Requer o metrics-server instalado no cluster.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ingestion-gateway
+  namespace: sgct
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: ingestion-gateway }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: telemetry-dashboard
+  namespace: sgct
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: telemetry-dashboard }
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }

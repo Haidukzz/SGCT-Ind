@@ -1,0 +1,17 @@
+target/
+*.iml
+.idea/
+.vscode/
+*.log
+.env
+
+# NUNCA versionar dados reais da empresa (ver docs/SEGURANCA_DADOS.md)
+dados-reais/
+*.real.csv
+*.real.json
+application-real.yml
+
+# lista local de termos proibidos (usada por scripts/verificar-dados-sensiveis.sh)
+.termos-proibidos
+# guia de defesa e anotações pessoais
+GUIA_DEFESA.md

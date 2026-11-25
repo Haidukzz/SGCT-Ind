@@ -1,0 +1,33 @@
+# Telemetry Dashboard Service
+server:
+  port: 8084
+
+spring:
+  application:
+    name: telemetry-dashboard
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:29092}
+    consumer:
+      auto-offset-reset: latest   # o painel só precisa do que acontece a partir de agora
+
+# Endereços que o NAVEGADOR usa para chamar as APIs (por isso "localhost", e não o nome do container)
+sgct:
+  telemetria:
+    consumer-group: telemetry-dashboard-${random.uuid}
+  urls:
+    gateway: ${SGCT_URL_GATEWAY:http://localhost:8081}
+    engine: ${SGCT_URL_ENGINE:http://localhost:8082}
+    balancer: ${SGCT_URL_BALANCER:http://localhost:8083}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true

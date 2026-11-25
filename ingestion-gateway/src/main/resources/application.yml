@@ -1,0 +1,44 @@
+# Ingestion Gateway
+server:
+  port: 8081
+
+spring:
+  application:
+    name: ingestion-gateway
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:29092}
+    producer:
+      acks: all              # só confirma quando o Kafka gravou a OP
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+sgct:
+  seguranca:
+    chave-gestor: ${SGCT_CHAVE_GESTOR:}       # vazio = sem proteção (desenvolvimento)
+    chave-operador: ${SGCT_CHAVE_OPERADOR:}
+  erp:
+    fuso: America/Sao_Paulo
+    # Operações da ordem que são camadas de pintura e a característica do material que guarda a tinta.
+    # Comparação exata (sem acento/maiúscula): "PINTAR INTERNO COMPONENTES" não entra.
+    # Os nomes reais da fábrica vão num application-real.yml (fora do Git), se forem diferentes.
+    pintura:
+      - texto: PINTAR FUNDO
+        camada: ZINCO
+        caracteristica-tinta: COR_FUNDO
+      - texto: PINTAR INTERMEDIARIO
+        camada: INTERMEDIARIO
+        caracteristica-tinta: COR_INTERMEDIARIO
+      - texto: PINTAR ACABAMENTO
+        camada: ACABAMENTO
+        caracteristica-tinta: COR_ACABAMENTO

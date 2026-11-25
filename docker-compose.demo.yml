@@ -1,0 +1,9 @@
+# Demonstração com relógio ACELERADO (cada 2 s = 5 min de fábrica), para ver motores
+# começando e terminando em poucos minutos. Uso:
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+# Sem este arquivo, o sistema segue o horário de Brasília em tempo real.
+services:
+  core-scheduling-engine:
+    environment:
+      SGCT_RELOGIO: ACELERADO
+      SGCT_INTERVALO_TICK_MS: "2000"

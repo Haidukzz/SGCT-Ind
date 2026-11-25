@@ -1,0 +1,33 @@
+# Dynamic Load Balancer Worker
+server:
+  port: 8083
+
+spring:
+  application:
+    name: load-balancer-worker
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:29092}
+
+sgct:
+  seguranca:
+    chave-gestor: ${SGCT_CHAVE_GESTOR:}       # vazio = sem proteção (desenvolvimento)
+    chave-operador: ${SGCT_CHAVE_OPERADOR:}
+  balanceamento:
+    k: ${SGCT_K:1.0}
+    margem-minima: 30
+    max-movimentos: 20
+    penalidade-parada: 150
+    cooldown-segundos: 20
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true

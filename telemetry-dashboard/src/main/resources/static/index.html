@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SGCT-Ind · Pintura</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="tv">
+<!--
+  TV do plano de pintura. Feita para ser lida de 3 a 8 metros, de relance:
+  1) a faixa do topo diz se há problema (o gestor lê só ela);
+  2) cada coluna é uma cabine, sempre no mesmo lugar, com a tinta em uso como amostra grande;
+  3) o trilho da direita mostra o pulmão, as próximas trocas de tinta (para o preparador) e os atrasados.
+-->
+<header class="faixa" id="faixa" role="status" aria-live="polite">
+    <div class="faixa-msg" id="faixa-msg">Conectando ao sistema…</div>
+    <div class="faixa-dir">
+        <span class="regra" id="regra"></span>
+        <time class="relogio" id="relogio">--:--</time>
+        <span id="conexao" class="conexao off" title="Conexão com o sistema"></span>
+    </div>
+</header>
+
+<main class="tv-corpo">
+    <section id="cabines" class="cabines" aria-label="Cabines"></section>
+
+    <aside class="trilho" aria-label="Pulmão, próximas trocas e atrasados">
+        <section class="bloco pulmao" id="pulmao">
+            <h2>Pulmão</h2>
+            <p class="pulmao-num"><span id="pulmao-ocup">0</span><span class="de">de <span id="pulmao-cap">40</span></span></p>
+            <div class="vagas" id="vagas" aria-hidden="true"></div>
+            <p class="pulmao-txt" id="pulmao-txt"></p>
+        </section>
+        <section class="bloco trocas" id="bloco-trocas">
+            <h2>Próximas trocas de tinta</h2>
+            <ol id="trocas"></ol>
+        </section>
+        <section class="bloco atrasados">
+            <h2>Atrasados no setor <span class="contagem" id="atrasados-num">0</span></h2>
+            <ol id="atrasados"></ol>
+        </section>
+        <section class="bloco resumo">
+            <div><span class="resumo-num" id="otd">—</span><span>no prazo hoje</span></div>
+            <div><span class="resumo-num" id="pintados">0</span><span>pintados hoje</span></div>
+            <div><span class="resumo-num" id="cura">0</span><span id="cura-txt">em cura</span></div>
+        </section>
+    </aside>
+</main>
+
+<footer class="rodape" aria-label="Última decisão do sistema">
+    <span class="rodape-rot">Última decisão</span>
+    <span class="rodape-txt" id="decisao">O sistema ainda não tomou nenhuma decisão neste turno.</span>
+    <ul id="decisoes" hidden></ul>
+    <button id="abrir-controles" class="abrir-controles" aria-controls="controles" aria-expanded="false"
+            title="Comandos do gestor (tecla C)">Comandos</button>
+</footer>
+
+<aside id="controles" class="gaveta" hidden aria-label="Comandos do gestor">
+    <header class="gaveta-topo">
+        <h2>Comandos do gestor</h2>
+        <button class="fechar" id="fechar-controles" aria-label="Fechar">Fechar</button>
+    </header>
+
+    <section class="grupo">
+        <h3>Passar um motor na frente</h3>
+        <p class="ajuda" id="urgente-ajuda">Digite o número como aparece na TV (ex.: 051). O motor vai para a 1ª posição da cabine, em qualquer regra.</p>
+        <div class="linha">
+            <input id="op-urgente" type="text" placeholder="Ex.: 051" autocomplete="off" aria-describedby="urgente-ajuda">
+            <button id="marcar-urgente" class="primario">Passar na frente</button>
+        </div>
+        <p class="retorno" id="urgente-retorno" role="status" aria-live="polite"></p>
+        <button id="desmarcar-urgente" class="texto">Desfazer para esta OP</button>
+    </section>
+
+    <section class="grupo">
+        <h3>Cabines</h3>
+        <p class="ajuda">Parar uma cabine passa a fila dela para a cabine irmã.</p>
+        <div class="cabines-ctl" id="botoes-parada"></div>
+    </section>
+
+    <section class="grupo">
+        <h3>Como o sistema decide</h3>
+        <label for="sel-regra">Regra de prioridade</label>
+        <select id="sel-regra">
+            <option value="PJ">Pj: dias de atraso + tempo + troca (padrão)</option>
+            <option value="ATCS">ATCS (Lee, Bhaskaran e Pinedo, 1997)</option>
+            <option value="EDD">EDD: só o prazo</option>
+            <option value="MANUAL">Manual: ordem de chegada + tinta</option>
+            <option value="FIFO">FIFO: ordem de chegada</option>
+            <option value="SPT">SPT: menor tempo primeiro</option>
+        </select>
+        <label class="check"><input type="checkbox" id="chk-troca" checked> Avaliar se compensa aproveitar a tinta</label>
+        <label for="k">Tolerância antes de passar motores para a cabine irmã (k)</label>
+        <p class="ajuda">Menor: equilibra as filas mais cedo. Maior: só move quando uma fila está bem mais longa. Padrão 1,0.</p>
+        <div class="linha">
+            <input id="k" type="number" min="0" max="5" step="0.1" value="1.0">
+            <button id="aplicar-k">Aplicar</button>
+        </div>
+    </section>
+
+    <section class="grupo">
+        <h3>Demonstração</h3>
+        <div class="linha">
+            <button data-chegada="4">Chegar 4 motores</button>
+            <button data-chegada="12">Chegar 12 motores</button>
+        </div>
+        <button id="queda-erp">Simular ERP fora do ar</button>
+        <a href="bipagem.html" target="_blank" class="link">Abrir a tela do sequenciador</a>
+        <button id="validar">Comparar com a regra manual (simulação)</button>
+    </section>
+</aside>
+
+<dialog id="dialogo-validacao">
+    <h2>Comparação com a regra manual</h2>
+    <p class="ajuda">Simulação com motores sintéticos. Detalhes em docs/RESULTADOS_VALIDACAO.md.</p>
+    <pre id="resultado-validacao">Executando…</pre>
+    <form method="dialog"><button class="primario">Fechar</button></form>
+</dialog>
+
+<script src="cores.js"></script>
+<script src="acesso.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

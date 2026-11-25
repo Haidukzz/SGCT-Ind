@@ -1,0 +1,54 @@
+# Core Scheduling Engine
+server:
+  port: 8082
+
+spring:
+  application:
+    name: core-scheduling-engine
+  threads:
+    virtual:
+      enabled: true          # Java 21 Virtual Threads (Projeto Loom) para Tomcat, @Scheduled e Kafka
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/sgct}  # 5433 = porta do PostgreSQL no docker compose
+    username: ${DB_USER:sgct}
+    password: ${DB_PASSWORD:sgct}
+  jpa:
+    hibernate:
+      ddl-auto: validate     # quem cria as tabelas é o Flyway (db/migration); o Hibernate só confere
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:29092}
+    consumer:
+      auto-offset-reset: earliest
+
+sgct:
+  seguranca:
+    chave-gestor: ${SGCT_CHAVE_GESTOR:}       # vazio = sem proteção (desenvolvimento)
+    chave-operador: ${SGCT_CHAVE_OPERADOR:}
+  engine:
+    # REAL = segue o horário de Brasília (America/Sao_Paulo); ACELERADO = demonstração (minutos-por-tick a cada ciclo)
+    modo-relogio: ${SGCT_RELOGIO:REAL}
+    minutos-por-tick: ${SGCT_MINUTOS_POR_TICK:5}
+    intervalo-tick-ms: ${SGCT_INTERVALO_TICK_MS:5000}
+    regra-inicial: ${SGCT_REGRA_INICIAL:PJ}
+    analise-troca: ${SGCT_ANALISE_TROCA:true}
+    # pausas fixas do dia (fictícias): ninguém começa camada nova nesses intervalos
+    pausas: "${SGCT_PAUSAS:09:00-09:15,12:00-13:00,15:00-15:15}"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true        # /actuator/health/liveness e /readiness para o Kubernetes
+
+logging:
+  level:
+    br.sgct: INFO
+    org.apache.kafka: WARN

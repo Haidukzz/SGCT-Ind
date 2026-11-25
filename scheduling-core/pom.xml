@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Núcleo de algoritmos do SGCT-Ind em Java puro (sem Spring, sem Kafka).
+  Por não depender de framework, pode ser testado isoladamente e reutilizado
+  tanto pelo Core Scheduling Engine quanto pelo Dynamic Load Balancer Worker.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>br.sgct</groupId>
+        <artifactId>sgct-ind</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>scheduling-core</artifactId>
+    <name>SGCT-Ind :: Scheduling Core</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Permite rodar a validação comparativa pela linha de comando:
+                 mvn -q -pl scheduling-core compile exec:java -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>br.sgct.core.simulacao.ValidacaoCli</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
