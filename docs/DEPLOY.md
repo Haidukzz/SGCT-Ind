@@ -28,6 +28,7 @@ Edite o `.env` (ele não vai para o Git):
 |---|---|---|
 | `SGCT_CHAVE_GESTOR` | `demo-gestor` | Chave dos comandos do gestor |
 | `SGCT_CHAVE_OPERADOR` | `demo-operador` | Chave da bipagem |
+| `SGCT_CORS_ORIGENS` | `http://localhost:8084,http://127.0.0.1:8084` | Endereços do painel que podem chamar as APIs; inclua o IP da TV se abrir o painel por ele |
 | `SGCT_RELOGIO` | `REAL` | `REAL` (horário de Brasília) ou `ACELERADO` (demonstração) |
 | `GRAFANA_SENHA` | `sgct-demo` | Senha do administrador do Grafana |
 

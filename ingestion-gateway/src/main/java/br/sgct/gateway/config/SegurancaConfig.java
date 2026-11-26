@@ -22,13 +22,14 @@ public class SegurancaConfig {
 
     @Bean
     Filter filtroChaveApi(@Value("${sgct.seguranca.chave-gestor:}") String gestor,
-                          @Value("${sgct.seguranca.chave-operador:}") String operador) {
+                          @Value("${sgct.seguranca.chave-operador:}") String operador,
+                          @Value("${sgct.seguranca.origens:http://localhost:8084,http://127.0.0.1:8084}") String[] origens) {
         RegrasAcesso regras = new RegrasAcesso()
                 .exigir("/api/bipagem", operador, gestor)
                 .exigir("/api/", gestor);
         if (regras.algumaDesligada()) {
             log.warn("Chave de API não configurada: comandos SEM proteção (use só em desenvolvimento)");
         }
-        return new FiltroChaveApi(regras);
+        return new FiltroChaveApi(regras, java.util.List.of(origens));
     }
 }

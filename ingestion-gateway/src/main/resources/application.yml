@@ -30,6 +30,8 @@ sgct:
   seguranca:
     chave-gestor: ${SGCT_CHAVE_GESTOR:}       # vazio = sem proteção (desenvolvimento)
     chave-operador: ${SGCT_CHAVE_OPERADOR:}
+    # Origens que podem chamar a API pelo navegador (o painel). Lista separada por vírgula, nunca "*".
+    origens: ${SGCT_CORS_ORIGENS:http://localhost:8084,http://127.0.0.1:8084}
   erp:
     fuso: America/Sao_Paulo
     # Operações da ordem que são camadas de pintura e a característica do material que guarda a tinta.

@@ -22,3 +22,4 @@ Registro das principais decisões de arquitetura (formato ADR resumido): o conte
 | D16 | **Execução local** (Docker Compose) em vez de nuvem pública | O sistema real é interno à empresa parceira; a publicação na nuvem está em discussão com o orientador | Ver [DEPLOY.md](DEPLOY.md) |
 | D17 | **Prometheus + Grafana** para monitoramento | Ferramentas abertas, preferidas no Playbook; mostram o processo (pulmão, atrasados, trocas) e a saúde dos serviços | Mais dois contêineres |
 | D18 | **SonarCloud + JaCoCo** na CI | Análise estática e cobertura a cada push, visíveis para qualquer avaliador | Depende do segredo `SONAR_TOKEN` no GitHub |
+| D19 | **CORS só para o painel** (lista em `SGCT_CORS_ORIGENS`, nunca `*`) | Com `*`, qualquer site aberto no navegador da fábrica poderia chamar a API; apontado pelo SonarCloud | Abrir o painel por outro endereço (ex.: IP da TV) exige incluí-lo na lista |

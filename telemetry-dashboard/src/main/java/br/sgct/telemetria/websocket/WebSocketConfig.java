@@ -17,6 +17,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(handler, "/ws/telemetria").setAllowedOrigins("*");
+        // Sem setAllowedOrigins: só páginas servidas pelo próprio painel (mesma origem) abrem o WebSocket.
+        registry.addHandler(handler, "/ws/telemetria");
     }
 }

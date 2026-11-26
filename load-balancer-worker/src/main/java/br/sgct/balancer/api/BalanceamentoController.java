@@ -4,7 +4,6 @@ import br.sgct.balancer.servico.ServicoBalanceamento;
 import br.sgct.common.DiagnosticoCargaMsg;
 import br.sgct.core.balanceamento.ParametrosBalanceamento;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "*")
 public class BalanceamentoController {
 
     private final ServicoBalanceamento servico;

@@ -13,6 +13,7 @@ data:
   SGCT_URL_GATEWAY: http://localhost:30081
   SGCT_URL_ENGINE: http://localhost:30082
   SGCT_URL_BALANCER: http://localhost:30083
+  SGCT_CORS_ORIGENS: http://localhost:30084   # origem do painel (NodePort)
 ---
 apiVersion: v1
 kind: Secret
