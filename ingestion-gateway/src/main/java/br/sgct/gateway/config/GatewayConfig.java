@@ -5,11 +5,13 @@ import br.sgct.gateway.servico.InterpretadorOrdem;
 import br.sgct.gateway.servico.ValidadorMotor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Beans de negócio do Gateway. O CORS fica em {@link CorsConfig}: assim os testes da camada web
+ * ({@code @WebMvcTest}), que carregam só a parte web, não precisam destes beans.
+ */
 @Configuration
-public class GatewayConfig implements WebMvcConfigurer {
+public class GatewayConfig {
 
     /** Layout FICTÍCIO do setor de pintura (catálogo de tintas usado na validação). */
     @Bean
@@ -26,10 +28,5 @@ public class GatewayConfig implements WebMvcConfigurer {
     @Bean
     ValidadorMotor validadorMotor(ConfiguracaoFabrica configuracao) {
         return new ValidadorMotor(configuracao);
-    }
-
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/**").allowedOrigins("*").allowedMethods("GET", "POST");
     }
 }
