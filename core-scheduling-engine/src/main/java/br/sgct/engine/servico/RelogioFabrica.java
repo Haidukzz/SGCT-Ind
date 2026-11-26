@@ -1,5 +1,6 @@
 package br.sgct.engine.servico;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -33,6 +34,8 @@ public class RelogioFabrica {
     private final Instant minutoZero;
     private final AtomicLong minutoAtual;
 
+    /** Construtor usado pelo Spring: relógio do sistema no fuso de Brasília. */
+    @Autowired
     public RelogioFabrica() {
         this(Clock.system(FUSO));
     }

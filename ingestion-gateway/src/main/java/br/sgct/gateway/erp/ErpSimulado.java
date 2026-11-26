@@ -6,6 +6,7 @@ import br.sgct.core.modelo.OrdemPintura;
 import br.sgct.core.simulacao.ConfiguracaoFabrica;
 import br.sgct.core.simulacao.GeradorDadosSinteticos;
 import br.sgct.gateway.servico.InterpretadorOrdem;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -59,6 +60,8 @@ public class ErpSimulado implements ConsultaErp {
     /** Liga/desliga uma "queda" do ERP, para demonstrar a contingência da bipagem. */
     private volatile boolean foraDoAr;
 
+    /** Construtor usado pelo Spring (há dois construtores, então ele precisa ser indicado). */
+    @Autowired
     public ErpSimulado(ConfiguracaoFabrica configuracao, InterpretadorOrdem interpretador) {
         this(configuracao, interpretador, ZoneId.of("America/Sao_Paulo"));
     }
