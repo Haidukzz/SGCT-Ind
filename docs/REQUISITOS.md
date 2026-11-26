@@ -30,6 +30,7 @@
 | RF15 | Mostrar cada decisão do sistema em linguagem simples | Eventos `TROCA_VANTAJOSA`, `TRANSBORDO_APLICADO`… |
 | RF16 | Registrar o histórico de camadas e transbordos e recuperar o estado após reinício | `historico_etapa`, `recuperarEstado` |
 | RF17 | Comparar as regras numa simulação com teste estatístico | `ValidacaoComparativa`, `GET /api/validacao/tabela` |
+| RF18 | Listar os motores que estão no pulmão, com hora de entrada, onde está cada um (fila, pintando, cura) e camadas feitas, com busca pela OP | `MotorSequenciamento.montarPulmao`, `pulmao.js` |
 
 ## Requisitos não funcionais
 
@@ -39,7 +40,7 @@
 | RNF02 | A TV deve atualizar em até 5 s e reconectar sozinha | WebSocket com reenvio do último estado; reconexão a cada 2 s |
 | RNF03 | Legível de 3 a 8 m; contraste mínimo 4,5:1 (WCAG 2.1 AA) | Fontes condensadas grandes, cores do padrão de sinalização |
 | RNF04 | Horário de Brasília, qualquer que seja o fuso do servidor | `RelogioFabrica` (America/Sao_Paulo) |
-| RNF05 | Comandos protegidos por chave; leitura livre | `FiltroChaveApi`, perfis gestor e operador |
+| RNF05 | Comandos protegidos por chave; leitura livre; a chave é digitada em campo de senha (escondida) | `FiltroChaveApi`, `acesso.js` |
 | RNF06 | Nenhum dado real da empresa no repositório | Dados sintéticos — ver [SEGURANCA_DADOS.md](SEGURANCA_DADOS.md) |
 | RNF07 | Esquema do banco versionado | Flyway, `ddl-auto: validate` |
 | RNF08 | Monitoramento do processo e dos serviços | Prometheus + Grafana — ver [OBSERVABILIDADE.md](OBSERVABILIDADE.md) |
@@ -55,6 +56,7 @@
 - **US07 — Gestor:** como gestor, quero parar uma cabine e ver a fila dela passar para a irmã, para manter a produção durante uma manutenção. (RF09, RF12)
 - **US08 — Gestor:** como gestor, quero entender por que o sistema mudou a ordem da fila, para confiar na decisão. (RF07, RF15)
 - **US09 — PCP:** como PCP, quero comparar a regra do sistema com o sequenciamento manual, para decidir se vale adotá-la. (RF17)
+- **US10 — Sequenciador e gestor:** como sequenciador, quero ver quais motores estão no pulmão e onde está cada um, para saber se a OP 005, por exemplo, já entrou e em que cabine vai ser pintada. *Aceite:* a lista mostra entrada, situação, camada e progresso, e acha a OP pelo número curto. (RF18)
 
 ## Fluxos de negócio completos
 
