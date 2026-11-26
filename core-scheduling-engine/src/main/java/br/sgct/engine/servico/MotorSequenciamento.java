@@ -416,15 +416,69 @@ public class MotorSequenciamento {
             registrarAtraso(atrasados, t, agora, "em cura");
         }
         atrasados.sort(Comparator.comparingDouble(EstadoFabricaMsg.MotorAtrasado::diasAtraso).reversed());
+        List<EstadoFabricaMsg.MotorPulmao> pulmao = montarPulmao(lista, agora);
 
         double otd = concluidos == 0 ? 0 : (double) noPrazo / concluidos;
         return new EstadoFabricaMsg(relogio.instante(agora), agora, sequenciador.regra().nome(),
                 sequenciador.analiseTroca() != null, urgencia,
                 configuracao.setup().setupTinta(), configuracao.setup().setupCamada(), configuracao.curaMin(),
                 descreverPausa(agora), configuracao.capacidadePulmao(), lista, curas, atrasados.size() > 12 ? atrasados.subList(0, 12) : atrasados,
+                pulmao,
                 new EstadoFabricaMsg.Indicadores(recebidos, concluidos,
                         concluidosPorDia.getOrDefault(relogio.dia(agora), 0L), noPrazo, otd, wip,
                         atrasados.size(), curas.size(), transbordos, setups, minutosSetup, ajudas, trocas));
+    }
+
+    /**
+     * Quais motores estão no pulmão e onde está cada um: na fila de uma cabine, pintando ou em cura.
+     * A fonte é o mapa {@code motores} (bipados e não concluídos), em ordem de entrada.
+     */
+    private List<EstadoFabricaMsg.MotorPulmao> montarPulmao(List<EstadoFabricaMsg.Posto> postosMsg, long agora) {
+        Map<String, Tarefa> tarefaPorOp = new HashMap<>();
+        Map<String, String> cabinePorOp = new HashMap<>();
+        Map<String, Integer> posicaoPorOp = new HashMap<>();
+        Map<String, String> situacaoPorOp = new HashMap<>();
+        for (PostoTrabalho cabine : postos.values()) {
+            if (!cabine.livre()) {
+                Tarefa t = cabine.emExecucao();
+                tarefaPorOp.put(t.op(), t);
+                cabinePorOp.put(t.op(), cabine.id());
+                posicaoPorOp.put(t.op(), 0);
+                situacaoPorOp.put(t.op(), "PINTANDO");
+            }
+        }
+        for (EstadoFabricaMsg.Posto p : postosMsg) {
+            for (EstadoFabricaMsg.Item i : p.fila()) {
+                if (situacaoPorOp.containsKey(i.op())) continue;
+                cabinePorOp.put(i.op(), p.id());
+                posicaoPorOp.put(i.op(), i.posicao());
+                situacaoPorOp.put(i.op(), "NA_FILA");
+            }
+        }
+        for (PostoTrabalho cabine : postos.values()) {
+            for (Tarefa t : cabine.fila()) tarefaPorOp.putIfAbsent(t.op(), t);
+        }
+        for (Tarefa t : emCura) {
+            if (situacaoPorOp.containsKey(t.op())) continue;
+            tarefaPorOp.put(t.op(), t);
+            situacaoPorOp.put(t.op(), "EM_CURA");
+            posicaoPorOp.put(t.op(), 0);
+        }
+        List<EstadoFabricaMsg.MotorPulmao> lista = new ArrayList<>();
+        for (OrdemPintura ordem : motores.values()) {
+            Tarefa t = tarefaPorOp.get(ordem.op());
+            String situacao = situacaoPorOp.getOrDefault(ordem.op(), "AGUARDANDO_CABINE");
+            lista.add(new EstadoFabricaMsg.MotorPulmao(ordem.op(), ordem.produto(),
+                    relogio.instante(ordem.chegada()), ordem.chegada(), situacao,
+                    cabinePorOp.get(ordem.op()), posicaoPorOp.getOrDefault(ordem.op(), 0),
+                    t == null ? null : t.camada().name(), t == null ? null : t.tinta(),
+                    t == null ? 0 : t.indiceEtapa(), ordem.roteiro().size(),
+                    "EM_CURA".equals(situacao) ? t.liberacao() : 0,
+                    t == null ? 0 : t.diasAtrasoMotor(agora), t != null && t.urgente()));
+        }
+        lista.sort(Comparator.comparingLong(EstadoFabricaMsg.MotorPulmao::entradaMin)
+                .thenComparing(EstadoFabricaMsg.MotorPulmao::op));
+        return lista;
     }
 
     private static void registrarAtraso(List<EstadoFabricaMsg.MotorAtrasado> lista, Tarefa t, long agora, String local) {

@@ -16,11 +16,12 @@
 <header class="seq-topo">
     <h1>Sequenciador</h1>
     <span class="ajuda">Entrada da pintura</span>
-    <div class="pulmao-mini" id="pulmao-mini" title="Ocupação do pulmão">
+    <button type="button" class="pulmao-mini" id="pulmao-mini" title="Ver os motores que estão no pulmão">
         <span>Pulmão</span>
-        <div class="vagas" id="vagas-mini" aria-hidden="true"></div>
+        <span class="vagas" id="vagas-mini" aria-hidden="true"></span>
         <b id="pulmao-mini-num">–</b>
-    </div>
+        <span class="pulmao-ver">Ver motores</span>
+    </button>
     <label class="check som"><input type="checkbox" id="som" checked> Som</label>
     <a class="link" href="index.html">Ver a TV do setor</a>
 </header>
@@ -59,6 +60,7 @@
 
 <script src="cores.js"></script>
 <script src="acesso.js"></script>
+<script src="pulmao.js"></script>
 <script>
 {
     let urls = {};
@@ -111,7 +113,14 @@
         const v = $("vagas-mini");
         if (v.childElementCount !== cap) v.replaceChildren(...Array.from({ length: cap }, () => el("i")));
         [...v.children].forEach((x, k) => x.classList.toggle("ocupada", k < ocup));
+        ultimoEstado = estado;
+        sgctAtualizarPulmao(estado);
     }
+    let ultimoEstado = null;
+    $("pulmao-mini").onclick = async () => {
+        const e = (await estadoEngine()) || ultimoEstado;
+        if (e) { desenharPulmao(e); sgctMostrarPulmao(e); }
+    };
 
     // ------------------------------------------------------------ bipagem
     async function bipar(codigo) {

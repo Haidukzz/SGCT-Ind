@@ -367,6 +367,47 @@ dialog {
     padding: 24px;
 }
 dialog::backdrop { background: rgba(0, 0, 0, .6); }
+
+/* ---- pulmão: botão na TV e janela com os motores ---- */
+.ver-pulmao { width: 100%; margin-top: 10px; font-size: 17px; padding: 8px 12px; }
+.dialogo-pulmao { width: min(1100px, 94vw); }
+.dialogo-pulmao h2 { font-family: var(--cond); font-size: 34px; margin: 0; }
+.pulmao-topo { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.pulmao-resumo { color: var(--giz-2); margin: 0; font-size: 17px; }
+.pulmao-busca {
+    width: 100%; margin: 16px 0 12px; font-size: 20px; padding: 10px 14px;
+    background: var(--primer); color: var(--giz); border: 1px solid var(--linha); border-radius: 8px;
+}
+.pulmao-area { max-height: 60vh; overflow: auto; margin-bottom: 16px; }
+.pulmao-tabela { width: 100%; border-collapse: collapse; font-size: 18px; }
+.pulmao-tabela th {
+    position: sticky; top: 0; background: var(--chapa); text-align: left;
+    font-size: 14px; font-weight: 600; color: var(--giz-2); padding: 8px 10px; border-bottom: 1px solid var(--linha);
+}
+.pulmao-tabela td { padding: 9px 10px; border-bottom: 1px solid var(--chapa-2); vertical-align: middle; }
+.pulmao-tabela tbody tr:hover { background: var(--chapa-2); }
+.pulmao-hora { color: var(--giz-2); font-variant-numeric: tabular-nums; }
+.pulmao-op { font-family: var(--cond); font-weight: 700; font-size: 22px; white-space: nowrap; }
+.pulmao-camada { display: flex; align-items: center; gap: 10px; }
+.pulmao-camada .amostra.mini { width: 26px; height: 26px; flex: none; }
+.pulmao-sit { font-weight: 600; }
+.pulmao-sit.pintando { color: #7fd6a3; }
+.pulmao-sit.cura { color: #8dbcf2; }
+.pulmao-sit.espera { color: var(--amarelo); }
+.pulmao-tabela .selo { font-size: 15px; padding: 3px 8px; margin: 0; }
+.pulmao-vazio { color: var(--giz-2); font-size: 20px; padding: 24px 0; }
+
+/* ---- janela da chave de acesso (campo de senha) ---- */
+.dialogo-chave { width: min(440px, 92vw); }
+.dialogo-chave h2 { font-family: var(--cond); font-size: 30px; margin: 0 0 6px; }
+.dialogo-chave label[for] { display: block; margin: 14px 0 6px; font-weight: 600; }
+.dialogo-chave input[type=password], .dialogo-chave input[type=text] {
+    width: 100%; font-size: 22px; padding: 10px 14px; letter-spacing: .08em;
+    background: var(--primer); color: var(--giz); border: 1px solid var(--linha); border-radius: 8px;
+}
+.dialogo-chave input:focus { outline: 3px solid var(--amarelo); outline-offset: 1px; }
+.dialogo-chave .check { display: flex; gap: 8px; align-items: center; margin: 10px 0 18px; color: var(--giz-2); font-size: 15px; }
+.dialogo-chave .linha { justify-content: flex-end; }
 dialog pre { font-size: 14px; overflow: auto; max-height: 60vh; background: var(--primer); padding: 14px; border-radius: 8px; }
 
 /* ======================================================================
@@ -375,7 +416,14 @@ dialog pre { font-size: 14px; overflow: auto; max-height: 60vh; background: var(
 body.seq { min-height: 100vh; display: flex; flex-direction: column; }
 .seq-topo { display: flex; align-items: center; gap: 24px; padding: 14px 28px; background: var(--chapa); }
 .seq-topo h1 { font-family: var(--cond); font-weight: 800; font-size: 30px; }
-.seq-topo .pulmao-mini { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 20px; }
+.seq-topo .pulmao-mini {
+    margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 20px;
+    background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 10px; color: var(--giz);
+    cursor: pointer;
+}
+.seq-topo .pulmao-mini:hover, .seq-topo .pulmao-mini:focus-visible { border-color: var(--linha); background: var(--chapa-2); }
+.pulmao-mini .pulmao-ver { font-size: 14px; color: var(--giz-2); text-decoration: underline; }
+.pulmao-mini .vagas { display: grid; }
 .pulmao-mini .vagas { width: 240px; grid-template-columns: repeat(20, 1fr); gap: 2px; }
 .pulmao-mini .vagas i { height: 12px; }
 .pulmao-mini b { font-family: var(--cond); font-size: 30px; }
@@ -483,6 +531,7 @@ body.seq { min-height: 100vh; display: flex; flex-direction: column; }
     body.tv .pulmao-num .de { font-size: 24px; }
     body.tv .vagas i { height: 11px; }
     body.tv .pulmao-txt { font-size: 16px; margin-top: 6px; }
+    body.tv .ver-pulmao { font-size: 15px; padding: 5px 10px; margin-top: 6px; }
     body.tv .trocas li:nth-child(n+4), body.tv .atrasados li:nth-child(n+3) { display: none; }
     body.tv .trocas .tinta, body.tv .atrasados .op { font-size: 20px; }
     body.tv .atrasados .dias { font-size: 26px; }

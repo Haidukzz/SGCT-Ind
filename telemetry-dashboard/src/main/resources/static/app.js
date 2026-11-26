@@ -228,6 +228,8 @@
             : ocup >= 0.8 * cap
                 ? `Restam ${cap - ocup} vagas.`
                 : `${cap - ocup} vagas livres.`;
+        $("ver-pulmao").textContent = ocup ? `Ver os ${ocup} motores no pulmão` : "Ver motores no pulmão";
+        if (window.sgctAtualizarPulmao) sgctAtualizarPulmao(estado);
     }
 
     /**
@@ -392,14 +394,8 @@
                     retornoUrgente(ligado ? `${curto(r.op)} vai para a frente da fila.` : `${curto(r.op)} voltou à ordem normal.`, false);
                 });
         };
-        let erpFora = false;
-        $("queda-erp").onclick = async () => {
-            const r = await sgctFetch(`${urls.gateway}/api/erp-simulado/queda/${!erpFora}`, { method: "POST" });
-            if (!r.ok) return;
-            erpFora = !erpFora;
-            $("queda-erp").textContent = erpFora ? "Religar o ERP (reenvia o que ficou guardado)" : "Simular ERP fora do ar";
-        };
         $("marcar-urgente").onclick = () => urgente(true);
+        $("ver-pulmao").onclick = () => { if (estado) sgctMostrarPulmao(estado); };
         $("op-urgente").onkeydown = (e) => { if (e.key === "Enter") urgente(true); };
         $("desmarcar-urgente").onclick = () => urgente(false);
         $("sel-regra").onchange = (e) => chamar(`${urls.engine}/api/regra/${e.target.value}`, "PUT");

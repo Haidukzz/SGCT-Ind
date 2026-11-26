@@ -14,7 +14,7 @@ public record EstadoFabricaMsg(Instant instanteFabrica, long minutoFabrica, Stri
                                double urgenciaGlobal, long setupTintaMin, long setupCamadaMin, long curaMin,
                                String pausa, int capacidadePulmao,
                                List<Posto> postos, List<Cura> emCura, List<MotorAtrasado> atrasados,
-                               Indicadores indicadores) {
+                               List<MotorPulmao> pulmao, Indicadores indicadores) {
 
     /**
      * @param emSetup           a cabine está fazendo troca/limpeza neste momento
@@ -41,6 +41,24 @@ public record EstadoFabricaMsg(Instant instanteFabrica, long minutoFabrica, Stri
 
     /** Motor esperando a cura para ir para a próxima camada. */
     public record Cura(String op, String proximaCamada, String tinta, long liberaNoMinuto, double diasAtrasoMotor) {
+    }
+
+    /**
+     * Motor que está no pulmão (bipado e ainda não concluído), em ordem de entrada.
+     *
+     * @param entrada        hora em que foi bipado na entrada da pintura
+     * @param situacao       NA_FILA, PINTANDO, EM_CURA ou AGUARDANDO_CABINE
+     * @param cabine         cabine onde está ou para onde vai (null em cura)
+     * @param posicao        posição na fila da cabine (0 quando pintando ou em cura)
+     * @param camada         camada atual ou a próxima, depois da cura
+     * @param camadasFeitas  camadas já pintadas
+     * @param camadasTotal   camadas do roteiro
+     * @param liberaNoMinuto fim da cura (só em EM_CURA)
+     */
+    public record MotorPulmao(String op, String produto, Instant entrada, long entradaMin, String situacao,
+                              String cabine, int posicao, String camada, String tinta,
+                              int camadasFeitas, int camadasTotal, long liberaNoMinuto,
+                              double diasAtraso, boolean urgente) {
     }
 
     /** Motor atrasado (ranking para o gestor). */
