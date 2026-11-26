@@ -41,6 +41,15 @@
     <properties>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Análise estática no SonarCloud (a CI roda só quando o segredo SONAR_TOKEN existe) -->
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.organization>haidukzz</sonar.organization>
+        <sonar.projectKey>Haidukzz_SGCT-Ind</sonar.projectKey>
+        <sonar.projectName>SGCT-Ind</sonar.projectName>
+        <!-- CLI de validação/experimentos e o ótimo exato são ferramentas de pesquisa, não código de produção -->
+        <sonar.coverage.exclusions>**/simulacao/ValidacaoCli.java,**/*Application.java</sonar.coverage.exclusions>
+        <jacoco.version>0.8.12</jacoco.version>
     </properties>
 
     <dependencyManagement>
@@ -57,4 +66,30 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <build>
+        <plugins>
+            <!-- Cobertura de testes: gera target/site/jacoco/index.html (relatório) e jacoco.xml (SonarCloud) -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>preparar-agente</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>relatorio</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

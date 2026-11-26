@@ -1,0 +1,31 @@
+# Alertas avaliados pelo Prometheus (aparecem em http://localhost:9090/alerts).
+groups:
+  - name: sgct-ind
+    rules:
+      - alert: ServicoFora
+        expr: up{job="sgct-ind"} == 0
+        for: 1m
+        labels: { severidade: critica }
+        annotations:
+          resumo: "{{ $labels.instance }} não responde há 1 minuto"
+
+      - alert: PulmaoQuaseCheio
+        expr: sgct_pulmao_ocupacao / sgct_pulmao_capacidade >= 0.9
+        for: 5m
+        labels: { severidade: aviso }
+        annotations:
+          resumo: "Pulmão acima de 90% há 5 minutos"
+
+      - alert: MuitosAtrasados
+        expr: sgct_motores_atrasados >= 5
+        for: 10m
+        labels: { severidade: aviso }
+        annotations:
+          resumo: "5 ou mais motores atrasados no setor há 10 minutos"
+
+      - alert: ErrosHttp
+        expr: sum by (application) (rate(http_server_requests_seconds_count{status=~"5.."}[5m])) > 0.1
+        for: 5m
+        labels: { severidade: aviso }
+        annotations:
+          resumo: "{{ $labels.application }} com respostas 5xx"

@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: sgct-ind
+    folder: SGCT-Ind
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

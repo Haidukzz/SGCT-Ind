@@ -1,17 +1,23 @@
 # Integração contínua: a cada push/PR, compila todos os módulos, roda os testes
-# (unitários e de integração com Testcontainers) e verifica se as imagens Docker constroem.
+# (unitários e de integração com Testcontainers), mede a cobertura (JaCoCo),
+# envia a análise estática ao SonarCloud e verifica se as imagens Docker constroem.
 name: CI
 
 on:
   push:
   pull_request:
+  workflow_dispatch:      # permite rodar a pipeline manualmente pela aba Actions
 
 jobs:
   build:
-    name: Compilar e testar
+    name: Compilar, testar e analisar
     runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # o SonarCloud usa o histórico para saber o que é código novo
 
       - name: JDK 21
         uses: actions/setup-java@v4
@@ -20,11 +26,22 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: mvn verify
+      - name: mvn verify (testes + cobertura)
         run: mvn -B -ntp verify
+
+      - name: Análise estática (SonarCloud)
+        if: env.SONAR_TOKEN != ''
+        run: mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
 
       - name: Validação comparativa (relatório no log)
         run: mvn -B -ntp -q -pl scheduling-core exec:java -Dexec.args="600 42 5"
+
+      - name: Relatório de cobertura (JaCoCo)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-jacoco
+          path: "**/target/site/jacoco/"
 
       - name: Relatórios de teste (se falhar)
         if: failure()
@@ -41,3 +58,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: docker compose build
         run: docker compose build
+      - name: Configuração do Prometheus
+        run: |
+          docker run --rm --entrypoint promtool -v "$PWD/observabilidade:/obs" prom/prometheus:v2.54.1 \
+            check rules /obs/alertas.yml

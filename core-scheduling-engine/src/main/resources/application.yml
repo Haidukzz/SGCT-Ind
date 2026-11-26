@@ -39,6 +39,9 @@ sgct:
     pausas: "${SGCT_PAUSAS:09:00-09:15,12:00-13:00,15:00-15:15}"
 
 management:
+  metrics:
+    tags:
+      application: ${spring.application.name}   # rótulo nas métricas do Prometheus
   endpoints:
     web:
       exposure:

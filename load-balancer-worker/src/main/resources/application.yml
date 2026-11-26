@@ -23,10 +23,13 @@ sgct:
     cooldown-segundos: 20
 
 management:
+  metrics:
+    tags:
+      application: ${spring.application.name}   # rótulo nas métricas do Prometheus
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       probes:

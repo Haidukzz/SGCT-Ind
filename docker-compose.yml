@@ -124,5 +124,35 @@ services:
       kafka:
         condition: service_healthy
 
+  # ---------- Observabilidade: Prometheus coleta as métricas, Grafana mostra o painel ----------
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    environment:
+      TZ: America/Sao_Paulo
+    volumes:
+      - ./observabilidade/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observabilidade/alertas.yml:/etc/prometheus/alertas.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - core-scheduling-engine
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    environment:
+      TZ: America/Sao_Paulo
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USUARIO:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_SENHA:-sgct-demo}     # troque no .env
+      GF_AUTH_ANONYMOUS_ENABLED: "true"                          # leitura sem login (demonstração)
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/sgct-ind.json
+    volumes:
+      - ./observabilidade/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observabilidade/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
 volumes:
   pgdata:
