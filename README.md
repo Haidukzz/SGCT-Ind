@@ -7,7 +7,6 @@
 Decide o que cada cabine pinta em seguida e mostra isso numa TV no chão de fábrica, em tempo real.
 
 [![CI](https://github.com/Haidukzz/SGCT-Ind/actions/workflows/ci.yml/badge.svg)](https://github.com/Haidukzz/SGCT-Ind/actions/workflows/ci.yml)
-[![CD](https://github.com/Haidukzz/SGCT-Ind/actions/workflows/cd.yml/badge.svg)](https://github.com/Haidukzz/SGCT-Ind/actions/workflows/cd.yml)
 ![AWS](https://img.shields.io/badge/AWS-EC2-FF9900?logo=amazonwebservices&logoColor=white)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Haidukzz_SGCT-Ind&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Haidukzz_SGCT-Ind)
 [![Cobertura](https://sonarcloud.io/api/project_badges/measure?project=Haidukzz_SGCT-Ind&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Haidukzz_SGCT-Ind)
