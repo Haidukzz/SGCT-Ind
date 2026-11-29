@@ -93,7 +93,7 @@ push na main → CI (testes, Sonar) → CD: 4 imagens no GHCR → AWS Systems Ma
 | `docker-compose.prod.yml` | sobreposto ao `docker-compose.yml` | Imagens do GHCR, limites de memória, segredos do `.env`, portas internas fechadas |
 | `.github/workflows/cd.yml` | GitHub Actions | Constrói e publica as imagens; manda a instância atualizar |
 | `scripts/deploy.sh` | na instância | `git pull`, `docker compose pull` e `up -d`, espera o Engine responder `UP` |
-| Papel IAM via OIDC | AWS IAM | O GitHub recebe credenciais temporárias; nenhuma chave da AWS fica guardada |
+| Usuário IAM `sgct-github-deploy` (política `infra/aws/politica-deploy-github.json`) | AWS IAM | O GitHub só consegue mandar o comando de deploy para esta instância. OIDC seria preferível, mas a conta não permite criar o provedor |
 | Papel da instância `AmazonSSMManagedInstanceCore` | AWS IAM | Permite o comando remoto e o terminal pelo navegador (Session Manager) |
 
 **Segurança.** O grupo de segurança abre só as portas 8081 a 8084 (aplicação) e 3000 (Grafana); a porta 22 fica

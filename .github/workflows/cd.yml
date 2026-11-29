@@ -2,8 +2,8 @@ name: CD
 
 # Entrega contínua. Roda chamada pela CI (job "entrega", só em push na main com testes verdes)
 # ou manualmente pela aba Actions. Constrói as imagens, publica no GitHub Container Registry e
-# manda a instância EC2 atualizar. Sem SSH: o comando chega pelo AWS Systems Manager, e o GitHub
-# entra na AWS por OIDC (papel temporário, nenhuma chave de acesso guardada).
+# manda a instância EC2 atualizar. Sem SSH: o comando chega pelo AWS Systems Manager. O GitHub entra
+# na AWS com um usuário IAM de permissão mínima (ou por OIDC, quando a conta permitir).
 # As actions estão fixadas pelo hash do commit (a tag pode ser movida; o hash, não).
 on:
   workflow_call:
@@ -57,10 +57,15 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: Credenciais temporárias (OIDC)
+      # Preferência: papel por OIDC (AWS_ROLE_ARN, credencial temporária). Esta conta AWS não permite
+      # criar provedores OIDC, então usa um usuário IAM que só pode mandar o comando para a instância
+      # (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY). Com AWS_ROLE_ARN definido, o OIDC passa a valer.
+      - name: Credenciais da AWS
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-2' }}
       - name: Atualizar a instância (Systems Manager, sem SSH)
         env:
