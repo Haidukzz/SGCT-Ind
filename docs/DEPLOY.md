@@ -51,6 +51,7 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
 |---|---|
 | http://localhost:8084 | TV do setor |
 | http://localhost:8084/bipagem.html | Tela do sequenciador |
+| http://localhost:8084/etiquetas.html | Etiquetas da prensagem (simulação dos motores que chegam) |
 | http://localhost:3000 | Grafana |
 | http://localhost:9090 | Prometheus |
 
