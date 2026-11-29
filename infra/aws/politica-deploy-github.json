@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EnviarComandoSoParaAInstanciaDoSgct",
+      "Effect": "Allow",
+      "Action": "ssm:SendCommand",
+      "Resource": [
+        "arn:aws:ec2:sa-east-1:ID-DA-CONTA:instance/ID-DA-INSTANCIA",
+        "arn:aws:ssm:sa-east-1::document/AWS-RunShellScript"
+      ]
+    },
+    {
+      "Sid": "LerResultadoDoComando",
+      "Effect": "Allow",
+      "Action": "ssm:GetCommandInvocation",
+      "Resource": "*"
+    }
+  ]
+}

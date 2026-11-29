@@ -6,10 +6,12 @@
 |---|---|---|
 | **Desenvolvimento** | Infra no Docker (`postgres`, `kafka`) + serviços pela IDE | Depurar |
 | **Demonstração / produção local** | `docker compose up --build` | Sistema completo com monitoramento |
+| **Produção (AWS)** | EC2 + Docker Compose, atualizada pelo pipeline de CD | Sistema público para avaliação |
 | **Kubernetes** | Manifestos em `k8s/` | Mostrar réplicas, sondas de saúde e autoescala |
 
-A cada push, a CI (GitHub Actions) compila, roda os testes, mede a cobertura, envia a análise ao SonarCloud e
-constrói as imagens Docker. Não há deploy por SSH ou FTP.
+A cada push, a CI (GitHub Actions) compila, roda os testes, mede a cobertura e envia a análise ao SonarCloud.
+Se a CI passar na `main`, a CD publica as imagens e atualiza a produção na AWS (seção 7). Não há deploy por SSH
+ou FTP.
 
 ## 1. Pré-requisitos
 
@@ -78,8 +80,32 @@ docker compose up --build -d
 O banco é preservado entre versões desde que nenhuma migração tenha sido removida; migrações novas são aplicadas
 automaticamente pelo Flyway na subida do Engine.
 
-## 7. Sobre a nuvem
+## 7. Produção na AWS
 
-O sistema real roda internamente na empresa parceira e não pode ser exposto. Este repositório usa apenas dados
-sintéticos e um ERP simulado, então a versão de demonstração poderia ser publicada sem expor a empresa; a forma de
-entrega (nuvem ou execução local) está sendo definida com o orientador.
+```
+push na main → CI (testes, Sonar) → CD: 4 imagens no GHCR → AWS Systems Manager → EC2 roda scripts/deploy.sh
+```
+
+| Peça | Onde | Para quê |
+|---|---|---|
+| Instância EC2 (Amazon Linux 2023, `m7i-flex.large`, 8 GB) | região `sa-east-1` | Roda os 8 contêineres com Docker Compose |
+| `infra/aws/user-data.sh` | primeiro boot da instância | Instala Docker, cria swap, clona o repositório e gera o `.env` com segredos aleatórios |
+| `docker-compose.prod.yml` | sobreposto ao `docker-compose.yml` | Imagens do GHCR, limites de memória, segredos do `.env`, portas internas fechadas |
+| `.github/workflows/cd.yml` | GitHub Actions | Constrói e publica as imagens; manda a instância atualizar |
+| `scripts/deploy.sh` | na instância | `git pull`, `docker compose pull` e `up -d`, espera o Engine responder `UP` |
+| Papel IAM via OIDC | AWS IAM | O GitHub recebe credenciais temporárias; nenhuma chave da AWS fica guardada |
+| Papel da instância `AmazonSSMManagedInstanceCore` | AWS IAM | Permite o comando remoto e o terminal pelo navegador (Session Manager) |
+
+**Segurança.** O grupo de segurança abre só as portas 8081 a 8084 (aplicação) e 3000 (Grafana); a porta 22 fica
+fechada. Postgres, Kafka e Prometheus não publicam portas em produção. As chaves de acesso e as senhas são geradas
+na própria instância e lidas pelo Session Manager (`sudo cat /opt/sgct-ind/.env`).
+
+**Voltar a uma versão anterior.** Cada imagem também recebe a tag do commit. Em *Actions → CD → Run workflow* não
+há escolha de versão; para voltar, reverta o commit na `main` (`git revert`) e a CD publica de novo. Na instância,
+`bash /opt/sgct-ind/scripts/deploy.sh <sha-do-commit>` sobe uma versão específica.
+
+**Limitações conhecidas.** Acesso por HTTP e pelo IP público (sem domínio nem HTTPS) e uma única instância, sem
+alta disponibilidade. Os próximos passos seriam um domínio com certificado (proxy reverso) e Terraform para
+recriar a infraestrutura.
+
+O sistema real continua interno à empresa parceira: esta produção usa só dados sintéticos e o ERP simulado.

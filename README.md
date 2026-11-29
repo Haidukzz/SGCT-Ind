@@ -7,6 +7,8 @@
 Decide o que cada cabine pinta em seguida e mostra isso numa TV no chão de fábrica, em tempo real.
 
 [![CI](https://github.com/Haidukzz/SGCT-Ind/actions/workflows/ci.yml/badge.svg)](https://github.com/Haidukzz/SGCT-Ind/actions/workflows/ci.yml)
+[![CD](https://github.com/Haidukzz/SGCT-Ind/actions/workflows/cd.yml/badge.svg)](https://github.com/Haidukzz/SGCT-Ind/actions/workflows/cd.yml)
+![AWS](https://img.shields.io/badge/AWS-EC2-FF9900?logo=amazonwebservices&logoColor=white)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Haidukzz_SGCT-Ind&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Haidukzz_SGCT-Ind)
 [![Cobertura](https://sonarcloud.io/api/project_badges/measure?project=Haidukzz_SGCT-Ind&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Haidukzz_SGCT-Ind)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
@@ -93,6 +95,18 @@ flowchart LR
 | `core-scheduling-engine` | Filas das cabines, cura entre camadas, persistência (Flyway) |
 | `load-balancer-worker` | Transbordo entre cabines |
 | `telemetry-dashboard` | WebSocket, TV do setor e tela do sequenciador |
+
+## Acesse online
+
+O sistema roda na AWS com dados sintéticos e é atualizado automaticamente a cada versão aprovada na CI.
+
+| Tela | Endereço |
+|---|---|
+| TV do setor | http://IP-DA-INSTANCIA:8084 |
+| Sequenciador | http://IP-DA-INSTANCIA:8084/bipagem.html |
+| Monitoramento (Grafana) | http://IP-DA-INSTANCIA:3000 |
+
+Como foi montado: [docs/DEPLOY.md](docs/DEPLOY.md#7-produção-na-aws).
 
 ## Como rodar
 

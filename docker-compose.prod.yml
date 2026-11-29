@@ -1,0 +1,71 @@
+# Produção na AWS (EC2). Usado junto com o docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-build
+# Quem roda isso é o scripts/deploy.sh, chamado pelo pipeline de CD (.github/workflows/cd.yml).
+#
+# Diferenças em relação ao ambiente local:
+#   - as imagens vêm do GitHub Container Registry, construídas pela CD (não se compila no servidor);
+#   - senhas e chaves vêm do .env do servidor, gerado com valores aleatórios no primeiro boot;
+#   - endereços públicos montados a partir de SGCT_HOST (IP ou domínio da instância);
+#   - limite de memória por contêiner, para tudo caber numa instância de 8 GB;
+#   - Postgres, Kafka e Prometheus deixam de publicar portas: só a rede interna do Docker os alcança;
+#   - reinício automático se um contêiner cair ou a instância reiniciar.
+
+x-servico-java: &servico-java
+  restart: unless-stopped
+  mem_limit: 640m            # a JVM usa 75% disso (MaxRAMPercentage no Dockerfile)
+
+services:
+
+  postgres:
+    restart: unless-stopped
+    mem_limit: 384m
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${DB_SENHA:?defina DB_SENHA no .env}
+
+  kafka:
+    restart: unless-stopped
+    mem_limit: 1g
+    ports: !reset []
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms384m -Xmx512m"
+
+  ingestion-gateway:
+    <<: *servico-java
+    image: ghcr.io/haidukzz/sgct-ind-ingestion-gateway:${SGCT_VERSAO:-latest}
+    environment:
+      SGCT_CORS_ORIGENS: http://${SGCT_HOST:?defina SGCT_HOST}:8084
+
+  core-scheduling-engine:
+    <<: *servico-java
+    mem_limit: 768m
+    image: ghcr.io/haidukzz/sgct-ind-core-scheduling-engine:${SGCT_VERSAO:-latest}
+    environment:
+      SGCT_CORS_ORIGENS: http://${SGCT_HOST:?defina SGCT_HOST}:8084
+      DB_PASSWORD: ${DB_SENHA:?defina DB_SENHA no .env}
+      SGCT_RELOGIO: REAL
+
+  load-balancer-worker:
+    <<: *servico-java
+    image: ghcr.io/haidukzz/sgct-ind-load-balancer-worker:${SGCT_VERSAO:-latest}
+    environment:
+      SGCT_CORS_ORIGENS: http://${SGCT_HOST:?defina SGCT_HOST}:8084
+
+  telemetry-dashboard:
+    <<: *servico-java
+    image: ghcr.io/haidukzz/sgct-ind-telemetry-dashboard:${SGCT_VERSAO:-latest}
+    environment:
+      SGCT_URL_GATEWAY: http://${SGCT_HOST:?defina SGCT_HOST}:8081
+      SGCT_URL_ENGINE: http://${SGCT_HOST:?defina SGCT_HOST}:8082
+      SGCT_URL_BALANCER: http://${SGCT_HOST:?defina SGCT_HOST}:8083
+
+  prometheus:
+    restart: unless-stopped
+    mem_limit: 384m
+    ports: !reset []
+
+  grafana:
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      GF_SERVER_ROOT_URL: http://${SGCT_HOST:?defina SGCT_HOST}:3000
