@@ -49,13 +49,8 @@
         <ol id="historico"><li class="vazio"><span class="h"></span><span>Nenhuma bipagem neste turno.</span><span></span></li></ol>
     </section>
 
-    <details class="demo" id="demo" open>
-        <summary>Motores chegando da prensagem (só na demonstração)</summary>
-        <p class="ajuda">Na fábrica o motor chega com a etiqueta impressa na prensagem. Aqui, o ERP simulado cria
-            motores fictícios e o botão faz o papel do leitor.</p>
-        <div class="linha" style="margin-bottom:12px"><button id="criar">Chegar 5 motores</button></div>
-        <div id="motores" class="chegando"></div>
-    </details>
+    <p class="demo-link">Demonstração sem motores de verdade?
+        <a class="link" href="etiquetas.html" target="_blank" rel="noopener">Abrir as etiquetas da prensagem</a></p>
 </main>
 
 <script src="cores.js"></script>
@@ -147,7 +142,6 @@
         const resultado = await r.json();
         if (resultado.situacao === "PENDENTE_ERP") { mostrarPendente(resultado.op); return; }
         mostrarOk(resultado.ordem);
-        carregarMotores();
     }
 
     function novaResposta(classe) {
@@ -288,40 +282,11 @@
         return { res };
     }
 
-    // ------------------------------------------------------------ demonstração
-    async function carregarMotores() {
-        let lista = [];
-        try { lista = await fetch(`${urls.gateway}/api/erp-simulado/motores`).then(r => r.json()); } catch { /* sem gateway */ }
-        if (!lista.length) {
-            $("motores").replaceChildren(el("p", "ajuda", "Nenhum motor esperando. Use \"Chegar 5 motores\"."));
-            return;
-        }
-        lista.sort((a, b) => Number(!!a.bipado) - Number(!!b.bipado));   // quem falta bipar vem primeiro
-        $("motores").replaceChildren(...lista.slice(0, 12).map(m => {
-            const card = el("div", "motor-demo");
-            const cores = el("div", "cores");
-            m.dados.roteiro.forEach(c => cores.append(sgctAmostra(c.tinta, "mini")));
-            const b = el("button", null, m.bipado ? "Já bipado" : "Simular leitura");
-            b.disabled = !!m.bipado;
-            if (m.bipado) card.classList.add("feito");
-            b.onclick = () => bipar(m.dados.op);
-            card.append(el("b", null, curto(m.dados.op)),
-                el("span", "ajuda", m.dados.roteiro.map(c => SGCT_CAMADAS[c.camada]).join(" › ")), cores, b);
-            return card;
-        }));
-    }
-
     $("form").onsubmit = (e) => { e.preventDefault(); bipar($("codigo").value); };
     // O foco volta sozinho ao campo: o leitor "digita" onde o foco estiver
     document.addEventListener("click", (e) => {
         if (!e.target.closest("input, select, summary, a, label")) setTimeout(() => $("codigo").focus(), 0);
     });
-    $("criar").onclick = async () => {
-        const ref = encodeURIComponent(await agoraFabrica());
-        await sgctFetch(`${urls.gateway}/api/erp-simulado/motores?quantidade=5&referencia=${ref}`, { method: "POST" });
-        carregarMotores();
-    };
-
     // Câmera: só aparece se o navegador tiver leitor de QR embutido (BarcodeDetector)
     if ("BarcodeDetector" in window) {
         $("camera").hidden = false;
@@ -345,7 +310,6 @@
 
     fetch("/api/config").then(r => r.json()).then(async cfg => {
         urls = cfg;
-        carregarMotores();
         desenharPulmao(await estadoEngine());
         setInterval(async () => desenharPulmao(await estadoEngine()), 10000);
     });

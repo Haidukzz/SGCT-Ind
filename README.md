@@ -103,6 +103,7 @@ O sistema roda na AWS com dados sintéticos e é atualizado automaticamente a ca
 |---|---|
 | TV do setor | http://3.18.141.82:8084 |
 | Sequenciador | http://3.18.141.82:8084/bipagem.html |
+| Etiquetas da prensagem (simulação dos motores chegando) | http://3.18.141.82:8084/etiquetas.html |
 | Monitoramento (Grafana) | http://3.18.141.82:3000 |
 
 Como foi montado: [docs/DEPLOY.md](docs/DEPLOY.md#7-produção-na-aws).
@@ -120,6 +121,7 @@ docker compose up --build
 |---|---|
 | TV do setor | http://localhost:8084 |
 | Sequenciador | http://localhost:8084/bipagem.html |
+| Etiquetas da prensagem (simulação) | http://localhost:8084/etiquetas.html |
 | Monitoramento (Grafana) | http://localhost:3000 |
 | Métricas e alertas (Prometheus) | http://localhost:9090 |
 
@@ -132,7 +134,7 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
 <details>
 <summary><b>Roteiro de demonstração</b></summary>
 
-1. No sequenciador, clique **Chegar 5 motores** e depois **Simular leitura**: a tela diz para qual cabine levar o motor.
+1. Em **Etiquetas da prensagem**, clique **Chegar 5 motores**. No **Sequenciador**, bipe uma etiqueta (câmera no QR code ou digite a OP): a tela diz para qual cabine levar o motor, e a etiqueta passa a "já bipado".
    Também funciona com leitor USB (ele digita a OP e aperta Enter) ou com a câmera do tablet.
 2. Na TV, abra **Comandos** (canto inferior direito ou tecla **C**) para parar e liberar cabines, trocar a regra
    (Pj, ATCS, EDD, Manual…), ligar ou desligar a análise de troca e passar um motor na frente (basta o número curto da TV, ex.: `051`).

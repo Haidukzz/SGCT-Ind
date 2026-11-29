@@ -538,3 +538,36 @@ body.seq { min-height: 100vh; display: flex; flex-direction: column; }
     body.tv .contagem { font-size: 32px; }
     body.tv .resumo-num { font-size: 32px; }
 }
+
+/* ---------- Etiquetas da prensagem (simulação do mundo físico, só para a demonstração) ---------- */
+.demo-link { margin-top: 28px; color: var(--giz-2); font-size: 16px; }
+body.etq { background: var(--primer); color: var(--giz); font-family: "Barlow", system-ui, sans-serif; margin: 0; }
+.etq-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap;
+    padding: 24px 32px; background: var(--chapa); border-bottom: 1px solid var(--linha); }
+.etq-topo h1 { font-family: var(--cond); font-size: 34px; margin: 0 0 4px; }
+.etq-acoes { display: flex; gap: 16px; align-items: center; }
+body.etq main { padding: 24px 32px 48px; }
+.etq-como { font-size: 18px; margin: 0 0 20px; color: var(--giz-2); }
+.etiquetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+/* papel: branco e preto, como uma etiqueta impressa */
+.etiqueta { background: #fbfbf7; color: #111; border-radius: 4px; padding: 14px 16px 12px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 10px; }
+.etiqueta.bipada { opacity: .5; }
+.etq-linha { display: flex; justify-content: space-between; font-size: 13px; color: #444;
+    border-bottom: 1px dashed #999; padding-bottom: 6px; }
+.etq-marca { font-weight: 600; }
+.etq-meio { display: flex; gap: 14px; justify-content: space-between; }
+.etq-texto { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.etq-op { font-family: var(--cond); font-weight: 800; font-size: 27px; line-height: 1; white-space: nowrap; }
+.etq-produto { font-size: 14px; color: #333; }
+.etq-roteiro { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.etq-roteiro li { display: flex; align-items: center; gap: 8px; }
+.qr { width: 92px; height: 92px; flex: none; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.etq-situacao { font-size: 13px; font-weight: 600; color: #6a5a00; }
+.etiqueta.bipada .etq-situacao { color: #333; }
+@media print {
+    .etq-topo, .etq-como { display: none; }
+    body.etq { background: #fff; }
+    .etiqueta { box-shadow: none; border: 1px solid #999; break-inside: avoid; }
+}

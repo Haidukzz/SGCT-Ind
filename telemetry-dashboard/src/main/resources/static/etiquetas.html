@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SGCT-Ind · Etiquetas da prensagem (simulação)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="etq">
+<!--
+  SIMULAÇÃO do mundo físico, não faz parte do sistema da fábrica.
+  Na fábrica, a prensagem imprime uma etiqueta com o QR code da OP e cola no motor (outro sistema faz
+  isso). Aqui, o ERP simulado cria motores fictícios e esta página mostra as etiquetas deles. O registro
+  continua acontecendo só na tela do Sequenciador: bipe o QR (câmera ou leitor) ou digite a OP.
+-->
+<header class="etq-topo">
+    <div>
+        <h1>Etiquetas da prensagem</h1>
+        <p class="ajuda">Simulação para a demonstração: são as etiquetas coladas nos motores que chegam à pintura.</p>
+    </div>
+    <div class="etq-acoes">
+        <button type="button" id="criar" class="primario">Chegar 5 motores</button>
+        <a class="link" href="bipagem.html" target="_blank" rel="noopener">Abrir o Sequenciador</a>
+    </div>
+</header>
+
+<main>
+    <p class="etq-como">Para registrar, use a tela do <b>Sequenciador</b>: aponte a câmera para o QR code ou digite o número da OP.</p>
+    <div id="etiquetas" class="etiquetas" aria-live="polite"></div>
+</main>
+
+<script src="cores.js"></script>
+<script src="acesso.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto !== undefined) e.textContent = texto; return e; };
+    const FUSO = "America/Sao_Paulo";
+    const data = (iso) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: FUSO });
+    let urls = {};
+
+    /** QR code da OP, desenhado em SVG (biblioteca qrcode-generator, MIT). */
+    function qr(texto) {
+        const q = qrcode(0, "M");
+        q.addData(texto);
+        q.make();
+        const caixa = el("div", "qr");
+        caixa.innerHTML = q.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
+        caixa.setAttribute("role", "img");
+        caixa.setAttribute("aria-label", `QR code da ${texto}`);
+        return caixa;
+    }
+
+    function etiqueta(m) {
+        const d = m.dados;
+        const papel = el("article", "etiqueta" + (m.bipado ? " bipada" : ""));
+        const topo = el("div", "etq-linha");
+        topo.append(el("span", "etq-marca", "Prensagem · SGCT-Ind"), el("span", null, "Entrega " + data(d.dataEntrega)));
+        const meio = el("div", "etq-meio");
+        const texto = el("div", "etq-texto");
+        texto.append(el("div", "etq-op", d.op), el("div", "etq-produto", d.produto));
+        const roteiro = el("ol", "etq-roteiro");
+        d.roteiro.forEach(c => {
+            const li = el("li");
+            li.append(sgctAmostra(c.tinta, "mini"), el("span", null, SGCT_CAMADAS[c.camada]));
+            roteiro.append(li);
+        });
+        texto.append(roteiro);
+        meio.append(texto, qr(d.op));
+        const situacao = el("div", "etq-situacao", m.bipado ? "Já bipado no Sequenciador" : "Esperando a bipagem");
+        papel.append(topo, meio, situacao);
+        return papel;
+    }
+
+    async function carregar() {
+        let lista = [];
+        try { lista = await fetch(`${urls.gateway}/api/erp-simulado/motores`).then(r => r.json()); } catch { /* Gateway fora */ }
+        if (!lista.length) {
+            $("etiquetas").replaceChildren(el("p", "ajuda", "Nenhum motor chegou ainda. Use \"Chegar 5 motores\"."));
+            return;
+        }
+        lista.sort((a, b) => Number(!!a.bipado) - Number(!!b.bipado) || String(b.criadoEm).localeCompare(String(a.criadoEm)));
+        $("etiquetas").replaceChildren(...lista.slice(0, 24).map(etiqueta));
+    }
+
+    async function agoraFabrica() {
+        try { return (await fetch(`${urls.engine}/api/estado`).then(r => r.json())).instanteFabrica; }
+        catch { return new Date().toISOString(); }
+    }
+
+    $("criar").onclick = async () => {
+        const ref = encodeURIComponent(await agoraFabrica());
+        await sgctFetch(`${urls.gateway}/api/erp-simulado/motores?quantidade=5&referencia=${ref}`, { method: "POST" });
+        carregar();
+    };
+
+    fetch("/api/config").then(r => r.json()).then(cfg => {
+        urls = cfg;
+        carregar();
+        setInterval(carregar, 5000);   // a etiqueta muda para "já bipado" quando o Sequenciador registra
+    });
+}
+</script>
+</body>
+</html>
