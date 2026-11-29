@@ -6,8 +6,8 @@
       "Effect": "Allow",
       "Action": "ssm:SendCommand",
       "Resource": [
-        "arn:aws:ec2:sa-east-1:ID-DA-CONTA:instance/ID-DA-INSTANCIA",
-        "arn:aws:ssm:sa-east-1::document/AWS-RunShellScript"
+        "arn:aws:ec2:us-east-2:ID-DA-CONTA:instance/ID-DA-INSTANCIA",
+        "arn:aws:ssm:us-east-2::document/AWS-RunShellScript"
       ]
     },
     {

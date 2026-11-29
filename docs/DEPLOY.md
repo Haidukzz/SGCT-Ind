@@ -88,7 +88,7 @@ push na main → CI (testes, Sonar) → CD: 4 imagens no GHCR → AWS Systems Ma
 
 | Peça | Onde | Para quê |
 |---|---|---|
-| Instância EC2 (Amazon Linux 2023, `m7i-flex.large`, 8 GB) | região `sa-east-1` | Roda os 8 contêineres com Docker Compose |
+| Instância EC2 (Amazon Linux 2023, `m7i-flex.large`, 8 GB) | região `us-east-2` (Ohio) | Roda os 8 contêineres com Docker Compose |
 | `infra/aws/user-data.sh` | primeiro boot da instância | Instala Docker, cria swap, clona o repositório e gera o `.env` com segredos aleatórios |
 | `docker-compose.prod.yml` | sobreposto ao `docker-compose.yml` | Imagens do GHCR, limites de memória, segredos do `.env`, portas internas fechadas |
 | `.github/workflows/cd.yml` | GitHub Actions | Constrói e publica as imagens; manda a instância atualizar |

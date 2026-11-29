@@ -101,9 +101,9 @@ O sistema roda na AWS com dados sintéticos e é atualizado automaticamente a ca
 
 | Tela | Endereço |
 |---|---|
-| TV do setor | http://IP-DA-INSTANCIA:8084 |
-| Sequenciador | http://IP-DA-INSTANCIA:8084/bipagem.html |
-| Monitoramento (Grafana) | http://IP-DA-INSTANCIA:3000 |
+| TV do setor | http://3.18.141.82:8084 |
+| Sequenciador | http://3.18.141.82:8084/bipagem.html |
+| Monitoramento (Grafana) | http://3.18.141.82:3000 |
 
 Como foi montado: [docs/DEPLOY.md](docs/DEPLOY.md#7-produção-na-aws).
 

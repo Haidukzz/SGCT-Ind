@@ -61,7 +61,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION || 'sa-east-1' }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-2' }}
       - name: Atualizar a instância (Systems Manager, sem SSH)
         env:
           INSTANCIA: ${{ secrets.AWS_INSTANCE_ID }}
