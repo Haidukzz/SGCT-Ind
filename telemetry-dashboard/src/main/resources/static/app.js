@@ -55,7 +55,6 @@
         desenharRelogio();
         $("regra").textContent = `Regra ${NOMES_REGRA[estado.regra] || estado.regra}` +
             (estado.analiseTroca ? " com análise de troca" : "");
-        if (!REPLAY && document.activeElement !== $("sel-regra")) $("sel-regra").value = estado.regra;
         if (!REPLAY) $("chk-troca").checked = estado.analiseTroca;
 
         desenharFaixa();
@@ -398,7 +397,6 @@
         $("ver-pulmao").onclick = () => { if (estado) sgctMostrarPulmao(estado); };
         $("op-urgente").onkeydown = (e) => { if (e.key === "Enter") urgente(true); };
         $("desmarcar-urgente").onclick = () => urgente(false);
-        $("sel-regra").onchange = (e) => chamar(`${urls.engine}/api/regra/${e.target.value}`, "PUT");
         $("chk-troca").onchange = (e) => chamar(`${urls.engine}/api/analise-troca/${e.target.checked}`, "PUT");
         $("aplicar-k").onclick = async () => {
             const atual = await fetch(`${urls.balancer}/api/parametros`).then(r => r.json());

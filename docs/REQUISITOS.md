@@ -7,7 +7,7 @@
 | **Sequenciador** | Tablet na entrada da pintura | Saber para qual cabine levar cada motor que chega |
 | **Operador de cabine** | TV do setor, a 3–8 m | Saber o que pintar agora, o próximo motor e quando trocar a tinta |
 | **Preparador de tinta** | TV do setor | Saber qual tinta preparar, para qual cabine e quando |
-| **Gestor / PCP** | TV do setor (Comandos) e API | Priorizar motores, parar cabines, escolher a regra, acompanhar indicadores |
+| **Gestor / PCP** | TV do setor (Comandos) e API | Priorizar motores, parar cabines, acompanhar indicadores |
 
 ## Requisitos funcionais
 

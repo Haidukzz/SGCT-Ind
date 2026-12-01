@@ -82,15 +82,7 @@
 
     <section class="grupo">
         <h3>Como o sistema decide</h3>
-        <label for="sel-regra">Regra de prioridade</label>
-        <select id="sel-regra">
-            <option value="PJ">Pj: dias de atraso + tempo + troca (padrão)</option>
-            <option value="ATCS">ATCS (Lee, Bhaskaran e Pinedo, 1997)</option>
-            <option value="EDD">EDD: só o prazo</option>
-            <option value="MANUAL">Manual: ordem de chegada + tinta</option>
-            <option value="FIFO">FIFO: ordem de chegada</option>
-            <option value="SPT">SPT: menor tempo primeiro</option>
-        </select>
+        <p class="ajuda">Regra de prioridade: <strong>Pj</strong> (dias de atraso + tempo de pintura + troca de tinta).</p>
         <label class="check"><input type="checkbox" id="chk-troca" checked> Avaliar se compensa aproveitar a tinta</label>
         <label for="k">Tolerância antes de passar motores para a cabine irmã (k)</label>
         <p class="ajuda">Menor: equilibra as filas mais cedo. Maior: só move quando uma fila está bem mais longa. Padrão 1,0.</p>
