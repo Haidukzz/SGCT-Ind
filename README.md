@@ -105,6 +105,7 @@ O sistema roda na AWS com dados sintéticos e é atualizado automaticamente a ca
 | Sequenciador | http://3.18.141.82:8084/bipagem.html |
 | Etiquetas da prensagem (simulação dos motores chegando) | http://3.18.141.82:8084/etiquetas.html |
 | Monitoramento (Grafana) | http://3.18.141.82:3000 |
+| Vídeo de demonstração (1 min) | http://3.18.141.82:8084/demo.mp4 |
 
 Como foi montado: [docs/DEPLOY.md](docs/DEPLOY.md#7-produção-na-aws).
 
