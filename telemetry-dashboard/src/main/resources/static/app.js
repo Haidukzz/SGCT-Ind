@@ -405,11 +405,6 @@
             atual.k = parseFloat($("k").value);
             chamar(`${urls.balancer}/api/parametros`, "PUT", atual);
         };
-        $("validar").onclick = async () => {
-            $("resultado-validacao").textContent = "Simulando 1.200 motores em cada regra. Leva alguns segundos…";
-            $("dialogo-validacao").showModal();
-            $("resultado-validacao").textContent = await fetch(`${urls.engine}/api/validacao/tabela`).then(r => r.text());
-        };
         fetch("/api/config").then(r => r.json()).then(cfg => { urls = cfg; conectar(); });
     }
 
