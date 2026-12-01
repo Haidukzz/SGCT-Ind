@@ -26,6 +26,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false        # uma imagem com erro não cancela as outras
       matrix:
         modulo: [ingestion-gateway, core-scheduling-engine, load-balancer-worker, telemetry-dashboard]
     steps:

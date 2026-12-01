@@ -38,14 +38,18 @@ da mesma tinta quando isso compensa, e equilibra a carga entre as cabines.
 
 ## Resultados
 
-Simulação com 1 200 motores, 30 repetições e 50 motores/dia, comparada ao sequenciamento manual (teste de Wilcoxon pareado):
+**Em produção.** A versão integrada ao ERP da empresa elevou as entregas no prazo de **cerca de 88%**
+(sequenciamento manual) para **cerca de 93%** com o SGCT-Ind, um ganho de **5 pontos percentuais**.
+Os dados reais não são publicados; este repositório usa dados sintéticos.
+
+**Na simulação** (1 200 motores, 30 repetições, 50 motores/dia), comparada ao sequenciamento manual com o teste de Wilcoxon pareado:
 
 | Indicador | Manual | SGCT-Ind | Diferença |
 |---|---:|---:|---:|
 | Trocas de tinta | 1 851 | 1 232 | **−33%** |
 | Custo (atraso ponderado + trocas) | 122 | 93 | **−24%** |
 | Capacidade antes de o pulmão lotar | ~80/dia | ~90/dia | **+13%** |
-| Entregas no prazo | 97,0% | 97,1% | igual |
+| Entregas no prazo (cenário sintético, folgado) | 97,0% | 97,1% | igual |
 
 A heurística fica a 2,7%–7,0% do ótimo exato (branch and bound) em instâncias de 6 a 9 motores.
 Detalhes em [docs/RESULTADOS_VALIDACAO.md](docs/RESULTADOS_VALIDACAO.md).

@@ -100,4 +100,15 @@ class EngineIntegracaoTest {
         var inexistente = rest.exchange("/api/motores/OP-NAO-EXISTE/urgente/true", HttpMethod.PUT, null, String.class);
         assertEquals(HttpStatus.NOT_FOUND, inexistente.getStatusCode());
     }
+
+    @Test
+    void gestorAdiantaORelogioDaDemonstracao() {
+        long antes = relogio.minutoAtual();
+        var resposta = rest.postForEntity("/api/tempo/avancar?minutos=10", null, String.class);
+        assertEquals(HttpStatus.OK, resposta.getStatusCode());
+        assertTrue(relogio.minutoAtual() >= antes + 10, "o relógio da fábrica precisa andar 10 minutos");
+
+        var foraDoLimite = rest.postForEntity("/api/tempo/avancar?minutos=0", null, String.class);
+        assertEquals(HttpStatus.BAD_REQUEST, foraDoLimite.getStatusCode());
+    }
 }
