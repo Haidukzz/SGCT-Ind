@@ -48,7 +48,7 @@ jobs:
             ghcr.io/haidukzz/sgct-ind-${{ matrix.modulo }}:${{ env.VERSAO }}
           labels: org.opencontainers.image.source=https://github.com/Haidukzz/SGCT-Ind
           cache-from: type=gha,scope=${{ matrix.modulo }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.modulo }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.modulo }},ignore-error=true   # falha no cache não derruba o build
 
   deploy:
     name: Deploy na AWS

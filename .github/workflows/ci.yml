@@ -71,6 +71,9 @@ jobs:
     name: Entrega contínua (AWS)
     needs: [build, docker]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    concurrency:                  # um deploy por vez: dois pushes seguidos não disputam as imagens
+      group: entrega-producao
+      cancel-in-progress: false
     uses: ./.github/workflows/cd.yml
     permissions:
       contents: read
