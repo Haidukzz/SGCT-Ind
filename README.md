@@ -139,6 +139,7 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
    Também funciona com leitor USB (ele digita a OP e aperta Enter) ou com a câmera do tablet.
 2. Na TV, abra **Comandos** (canto inferior direito ou tecla **C**) para parar e liberar cabines,
    ligar ou desligar a análise de troca e passar um motor na frente (basta o número curto da TV, ex.: `051`).
+   Em **Demonstração**, use **Avançar 15 min / 1 h / 4 h** para adiantar o relógio e ver as cabines terminando e começando as próximas.
 3. **Pulmão:** clique em **Ver motores no pulmão** (TV) ou no pulmão do topo (sequenciador) para ver cada motor
    que está no setor: hora de entrada, onde está (fila, pintando ou em cura) e quantas camadas já fez.
    Dá para procurar pelo número curto da OP (ex.: `005`).
@@ -189,6 +190,7 @@ mvn -q -pl scheduling-core compile exec:java # validação comparativa no termin
 | GET  | `:8082/api/estado` | Filas, cura, atrasados e indicadores |
 | POST | `:8082/api/postos/{CABINE-0x}/parar` · `/liberar` | Parada de cabine |
 | PUT  | `:8082/api/regra/{PJ\|ATCS\|EDD\|MANUAL\|FIFO\|SPT}` | Regra de prioridade (a tela usa só a Pj; as outras servem de comparação na simulação) |
+| POST | `:8082/api/tempo/avancar?minutos=60` | Demonstração: adianta o relógio da fábrica (1 a 480 min) |
 | PUT  | `:8082/api/analise-troca/{true\|false}` | Liga ou desliga a análise de troca |
 | PUT  | `:8082/api/motores/{op}/urgente/{true\|false}` | Passa o motor na frente (ou desfaz) |
 | GET/PUT | `:8083/api/parametros` | Parâmetros do transbordo (k, margem…) |

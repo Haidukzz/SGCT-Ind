@@ -74,6 +74,16 @@ public class FabricaController {
         return Map.of("analiseTroca", ligada);
     }
 
+    /** Demonstração: adianta o relógio da fábrica para ver as cabines trabalhando (1 a 480 min). */
+    @PostMapping("/tempo/avancar")
+    public ResponseEntity<Map<String, Object>> avancarTempo(@RequestParam long minutos) {
+        if (minutos < 1 || minutos > MotorSequenciamento.MAX_AVANCO_MIN) {
+            return ResponseEntity.badRequest().body(Map.of("erro",
+                    "Avance entre 1 e " + MotorSequenciamento.MAX_AVANCO_MIN + " minutos"));
+        }
+        return ResponseEntity.ok(Map.of("minutos", minutos, "minutoFabrica", motor.avancarTempo(minutos)));
+    }
+
     /** Motores por status (máx. 200, ordenados pela data de entrega). */
     @GetMapping("/motores")
     public List<MotorPintura> motores(@RequestParam(defaultValue = "NA_FILA") StatusMotor status) {

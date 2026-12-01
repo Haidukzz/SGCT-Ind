@@ -50,6 +50,21 @@ class FabricaControllerTest {
     }
 
     @Test
+    void avancarTempoChamaOMotor() throws Exception {
+        when(motor.avancarTempo(30)).thenReturn(630L);
+        mvc.perform(post("/api/tempo/avancar").param("minutos", "30"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.minutoFabrica").value(630));
+        verify(motor).avancarTempo(30);
+    }
+
+    @Test
+    void avancarTempoForaDoLimiteDa400() throws Exception {
+        mvc.perform(post("/api/tempo/avancar").param("minutos", "0")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/tempo/avancar").param("minutos", "481")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void cabineInexistenteDa404() throws Exception {
         when(motor.definirParada("CABINE-99", true)).thenReturn(false);
         mvc.perform(post("/api/postos/CABINE-99/parar")).andExpect(status().isNotFound());

@@ -173,21 +173,57 @@ public class MotorSequenciamento {
         lock.lock();
         try {
             long agora = relogioReal ? relogio.sincronizar() : relogio.avancar(minutosPorTick);
-            liberarCuras(agora);
-            Map<String, Long> terminouEm = new HashMap<>();
-            for (PostoTrabalho cabine : postos.values()) {
-                long fim = concluirSeTerminou(cabine, agora);
-                if (fim >= 0) terminouEm.put(cabine.id(), fim);
-            }
-            for (PostoTrabalho cabine : postos.values()) {
-                // começa a próxima no instante exato em que a anterior terminou (não perde tempo de cabine)
-                despachar(cabine, terminouEm.getOrDefault(cabine.id(), agora));
+            passo(agora);
+            estado = montarEstado(agora);
+        } finally {
+            lock.unlock();
+        }
+        publicador.publicar(Topicos.ESTADO_FABRICA, "fabrica", estado);
+    }
+
+    /** Maior salto aceito pelo botão da demonstração: um turno (8 h). */
+    public static final long MAX_AVANCO_MIN = 480;
+
+    /**
+     * Demonstração: adianta o relógio da fábrica e simula o que as cabines fariam nesse tempo.
+     * Anda de minuto em minuto, para cada cabine poder terminar várias operações no mesmo salto.
+     * Depois o relógio continua a partir daí (no modo real ele nunca volta para trás).
+     *
+     * @return minuto da fábrica depois do avanço
+     */
+    public long avancarTempo(long minutos) {
+        if (minutos < 1 || minutos > MAX_AVANCO_MIN) {
+            throw new IllegalArgumentException("Avance entre 1 e " + MAX_AVANCO_MIN + " minutos");
+        }
+        EstadoFabricaMsg estado;
+        long agora;
+        lock.lock();
+        try {
+            agora = relogio.minutoAtual();
+            for (long i = 0; i < minutos; i++) {
+                agora = relogio.avancar(1);
+                passo(agora);
             }
             estado = montarEstado(agora);
         } finally {
             lock.unlock();
         }
         publicador.publicar(Topicos.ESTADO_FABRICA, "fabrica", estado);
+        return agora;
+    }
+
+    /** Um passo do ciclo: libera curas, encerra o que terminou e começa a próxima operação. */
+    private void passo(long agora) {
+        liberarCuras(agora);
+        Map<String, Long> terminouEm = new HashMap<>();
+        for (PostoTrabalho cabine : postos.values()) {
+            long fim = concluirSeTerminou(cabine, agora);
+            if (fim >= 0) terminouEm.put(cabine.id(), fim);
+        }
+        for (PostoTrabalho cabine : postos.values()) {
+            // começa a próxima no instante exato em que a anterior terminou (não perde tempo de cabine)
+            despachar(cabine, terminouEm.getOrDefault(cabine.id(), agora));
+        }
     }
 
     /** Motores cuja cura terminou: a próxima camada entra na fila do grupo certo. */

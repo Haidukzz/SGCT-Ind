@@ -377,6 +377,8 @@
             e.disabled = true; e.title = "Na reprodução os comandos já fazem parte do roteiro";
         });
     } else {
+        document.querySelectorAll("[data-avancar]").forEach(b => b.onclick = () =>
+            chamar(`${urls.engine}/api/tempo/avancar?minutos=${b.dataset.avancar}`, "POST"));
         document.querySelectorAll("[data-chegada]").forEach(b => b.onclick = () => {
             const ref = estado ? `&referencia=${encodeURIComponent(estado.instanteFabrica)}` : "";
             chamar(`${urls.gateway}/api/erp-simulado/chegada?quantidade=${b.dataset.chegada}${ref}`, "POST");
@@ -485,7 +487,7 @@
         const agora = real ? new Date() : new Date(estado.instanteFabrica);
         const data = agora.toLocaleDateString("pt-BR", { timeZone: FUSO, weekday: "long", day: "2-digit", month: "2-digit" });
         $("relogio").replaceChildren(document.createTextNode(hora(agora.toISOString())),
-            el("small", null, REPLAY || real ? `${data} · Brasília` : `${data} · relógio acelerado (demonstração)`));
+            el("small", null, REPLAY || real ? `${data} · Brasília` : `${data} · relógio adiantado (demonstração)`));
         $("relogio").dateTime = agora.toISOString();
     }
     setInterval(() => { if (!pausado && relogioReal()) desenharRelogio(); }, 1000);
