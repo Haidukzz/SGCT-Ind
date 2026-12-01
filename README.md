@@ -38,11 +38,10 @@ da mesma tinta quando isso compensa, e equilibra a carga entre as cabines.
 
 ## Resultados
 
-**Em produção.** A versão integrada ao ERP da empresa elevou as entregas no prazo de **cerca de 88%**
-(sequenciamento manual) para **cerca de 93%** com o SGCT-Ind, um ganho de **5 pontos percentuais**.
+Em uso na fábrica, as entregas no prazo melhoraram cerca de 5 pontos percentuais em relação ao sequenciamento manual.
 Os dados reais não são publicados; este repositório usa dados sintéticos.
 
-**Na simulação** (1 200 motores, 30 repetições, 50 motores/dia), comparada ao sequenciamento manual com o teste de Wilcoxon pareado:
+Na simulação (1 200 motores, 30 repetições, 50 motores/dia), comparada ao sequenciamento manual com o teste de Wilcoxon pareado:
 
 | Indicador | Manual | SGCT-Ind | Diferença |
 |---|---:|---:|---:|
